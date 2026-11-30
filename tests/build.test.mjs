@@ -2,19 +2,9 @@
 // preview sees in dist/index.html. Nothing here knows the markup structure or class names.
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, readdirSync, existsSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-
-function build(base) {
-  const out = mkdtempSync(join(tmpdir(), 'pith-site-'));
-  execFileSync('npx', ['astro', 'build', '--outDir', out], {
-    env: { ...process.env, SITE_BASE: base },
-    stdio: 'pipe',
-  });
-  return { out, html: readFileSync(join(out, 'index.html'), 'utf8') };
-}
+import { build } from './helpers.mjs';
 
 const text = (html) =>
   html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '')

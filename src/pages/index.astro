@@ -1,15 +1,17 @@
 ---
 import Base from '../layouts/Base.astro';
-import copy from '../content/copy.json';
+import site from '../content/site.json';
+import hero from '../content/hero.json';
+import footer from '../content/footer.json';
 import DesktopPanel from '../components/hero/DesktopPanel.astro';
 
-const { hero, nav, footer, links } = copy;
+const { nav, links } = site;
 ---
 <Base description={hero.sub}>
   <header class="nav">
     <div class="wrap nav__bar">
-      <a class="skip-link" href="#top">Skip to content</a>
-      <a class="nav__logo" href="#top">{copy.name}</a>
+      <a class="skip-link" href="#top">{site.skipLink}</a>
+      <a class="nav__logo" href="#top">{site.name}</a>
       <div class="nav__actions">
         <a class="btn btn--primary" href={links.download}>{nav.action}</a>
       </div>
@@ -49,7 +51,7 @@ const { hero, nav, footer, links } = copy;
       <div class="closing__links">
         <div class="grid">
           <div class="span-6 stack-4">
-            <a class="nav__logo" href="#top">{copy.name}</a>
+            <a class="nav__logo" href="#top">{site.name}</a>
             <p class="footer__lede">{footer.lede}</p>
           </div>
           <div class="span-6 start-7 footer__col">
@@ -60,7 +62,7 @@ const { hero, nav, footer, links } = copy;
           </div>
         </div>
         <div class="footer__legal">
-          <span>&copy; 2026 Pith</span>
+          <span>{footer.legal}</span>
         </div>
       </div>
     </div>

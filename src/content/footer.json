@@ -1,0 +1,13 @@
+{
+  "heading": "Pith for Mac",
+  "closing": "Homebrew or a zip from the latest release.",
+  "lede": "A live-Markdown note editor for macOS.",
+  "linksHeading": "Project",
+  "links": [
+    { "label": "GitHub", "href": "https://github.com/itigancov/pith" },
+    { "label": "Changelog", "href": "https://github.com/itigancov/pith/blob/main/CHANGELOG.md" },
+    { "label": "Releases", "href": "https://github.com/itigancov/pith/releases" },
+    { "label": "Licence", "href": "https://github.com/itigancov/pith/blob/main/LICENSE" }
+  ],
+  "legal": "© 2026 Pith"
+}
