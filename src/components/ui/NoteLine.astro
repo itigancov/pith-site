@@ -1,0 +1,56 @@
+---
+// One line of a Note as Pith shows it (Theme.swift, the Markdown-Spec board): the text stays Markdown and
+// every Marker stays visible, in the mono face and the secondary colour, never bold, italic or struck. A
+// heading is bold at the text's own size, its `#` dimmed; a done task is secondary; tasks and lists hang
+// their wrapped lines under the text. Inline Spans: **bold**, *italic*, ~~strike~~, ==highlight== and
+// `code` on their plates, [link](url) in the link colour.
+// Markers are drawn from an attribute: the kit's system.js outlines literal [bracket] text as a placeholder.
+//
+// Hooks for motion (ticket 06 types into these): the line is `[data-kind="<kind>"]` with `data-line` (its
+// index), a Span `[data-span="<kind>"]`, a Marker `[data-mk]`, the caret `[data-caret]`.
+import { spans, type NoteLine as Line } from '../../lib/note';
+
+interface Props {
+  line: Line;
+  /** the line's index in its Note, as `data-line` */
+  index?: number;
+  /** the caret after the line's text */
+  caret?: boolean;
+}
+const { line, index, caret = false } = Astro.props;
+const marker = line.marker.trimEnd();
+// a wrapped task or list line starts under its text: the Marker's width in mono characters
+const hang = ['task', 'done', 'list'].includes(line.kind) ? `--hang: ${line.marker.length}` : undefined;
+---
+<p class="note-line" data-kind={line.kind} data-line={index} style={hang}>{marker && <span class="note-mk" data-mk={marker}></span>}{marker && line.marker.slice(marker.length)}{spans(line.text).map((s) => s.kind === 'text' ? s.text : <span class="note-span" data-span={s.kind}><span class="note-mk" data-mk={s.open}></span><span class="note-span__text">{s.text}</span><span class="note-mk" data-mk={s.close}></span></span>)}{caret && <span class="note-caret" data-caret></span>}</p>
+
+<style>
+  .note-line { margin: 0; min-height: var(--pith-leading); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .note-line[data-kind="heading"] { font-weight: 700; }
+  .note-line[data-kind="done"] { color: var(--pith-secondary); }
+  /* hanging indent: a wrapped line starts under the text, not under the Marker (as in the app); a mono
+     character is .6em of the Marker size (6 characters of `- [ ] ` = 47px at 13px, the artboards' value) */
+  .note-line:is([data-kind="task"], [data-kind="done"], [data-kind="list"]) {
+    padding-left: calc(var(--hang) * .6 * var(--pith-size-mono));
+    text-indent: calc(var(--hang) * -.6 * var(--pith-size-mono));
+  }
+  .note-span[data-span="bold"] { font-weight: 700; }
+  .note-span[data-span="italic"] { font-style: italic; }
+  .note-span[data-span="strike"] .note-span__text { text-decoration: line-through; }
+  .note-span[data-span="link"] .note-span__text { color: var(--pith-link); }
+  .note-span:is([data-span="highlight"], [data-span="code"]) {
+    margin: 0 -2px; padding: 1px 2px; border-radius: var(--pith-r-code);
+    box-decoration-break: clone; -webkit-box-decoration-break: clone;
+  }
+  .note-span[data-span="highlight"] { background: var(--pith-highlight); }
+  .note-span[data-span="code"] { background: var(--pith-code-bg); font: 400 var(--pith-size-mono) / var(--pith-leading) var(--pith-font-mono); }
+  .note-mk::before { content: attr(data-mk); }
+  .note-mk {
+    font: normal 400 var(--pith-size-mono) / var(--pith-leading) var(--pith-font-mono);
+    color: var(--pith-secondary);
+  }
+  .note-caret {
+    display: inline-block; width: 2px; height: 17px; margin: 0 -1px 0 1px; border-radius: var(--pith-r-caret);
+    background: var(--pith-accent); vertical-align: -3px; text-indent: 0;
+  }
+</style>
