@@ -72,6 +72,13 @@ const page = [44, 92, 86, 90, 64, 0, 88, 94, 72, 0, 90, 84];
 
   /* the Panel over the window, a little to the right; the keys centred under it (or over it) */
   .desk > .desk__panel { position: absolute; right: var(--pad); top: var(--top); --panel-w: var(--pw); --panel-h: var(--ph); }
+  @container (max-height: 600px) {
+    @supports (top: rem(10px, 3px)) {
+      /* cropped by the frame between two lines of the Note, never through one: the Note starts 22px into
+         the Panel and its lines are --pith-leading tall */
+      .desk > .desk__panel { top: calc(var(--top) + rem(100cqh - var(--top) - 22px, var(--pith-leading))); }
+    }
+  }
   .desk__keys {
     position: absolute; right: var(--pad); top: var(--keys-top); width: var(--pw);
     display: flex; justify-content: center; gap: 6px;
