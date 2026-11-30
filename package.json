@@ -1,0 +1,21 @@
+{
+  "name": "pith-site",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "build:gate": "SITE_BASE=/ astro build --outDir dist-gate",
+    "preview": "astro preview",
+    "test": "node --test tests/",
+    "gate": "scripts/gate.sh"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.4.13",
+    "tailwindcss": "^4.3.5"
+  }
+}

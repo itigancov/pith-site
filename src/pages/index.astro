@@ -1,0 +1,68 @@
+---
+import Base from '../layouts/Base.astro';
+import copy from '../content/copy.json';
+import DesktopPanel from '../components/hero/DesktopPanel.astro';
+
+const { hero, nav, footer, links } = copy;
+---
+<Base description={hero.sub}>
+  <header class="nav">
+    <div class="wrap nav__bar">
+      <a class="skip-link" href="#top">Skip to content</a>
+      <a class="nav__logo" href="#top">{copy.name}</a>
+      <div class="nav__actions">
+        <a class="btn btn--primary" href={links.download}>{nav.action}</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero hero--split" data-enter aria-labelledby="hero-h">
+      <div class="wrap">
+        <div class="hero-text grid hero__grid">
+          <div class="hero__text span-5">
+            <h1 id="hero-h">{hero.h1}</h1>
+            <p class="hero__lead">{hero.sub}</p>
+            <p class="t-small muted">{hero.fact}</p>
+            <div class="btn-row">
+              <a class="btn btn--primary" href={links.download}>{hero.primary}</a>
+              <a class="btn btn--secondary" href={links.repo}>{hero.secondary}</a>
+            </div>
+          </div>
+          <div class="hero__media span-6 start-7">
+            <DesktopPanel />
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer closing" id="contact" aria-labelledby="close-h">
+    <div class="wrap">
+      <div class="closing__cta close--type">
+        <div class="section-head">
+          <h2 id="close-h">{footer.heading}</h2>
+          <p>{footer.closing}</p>
+        </div>
+        <a class="btn btn--primary btn--xl" href={links.download}>{hero.primary}</a>
+      </div>
+      <div class="closing__links">
+        <div class="grid">
+          <div class="span-6 stack-4">
+            <a class="nav__logo" href="#top">{copy.name}</a>
+            <p class="footer__lede">{footer.lede}</p>
+          </div>
+          <div class="span-6 start-7 footer__col">
+            <h3>{footer.linksHeading}</h3>
+            <ul>
+              {footer.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+            </ul>
+          </div>
+        </div>
+        <div class="footer__legal">
+          <span>&copy; 2026 Pith</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+</Base>

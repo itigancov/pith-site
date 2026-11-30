@@ -1,0 +1,7 @@
+/* Tailwind: theme tokens and utilities only, no preflight (the taste kit's system.css owns the reset).
+   Utilities sit in a cascade layer, so the kit's unlayered rules always win over them, and carry the
+   `tw:` prefix (`tw:mt-4`): the kit has classes Tailwind also names (`start-7` is a grid column in the
+   kit and an inset in Tailwind), and an unprefixed utility would silently move the kit's layout. */
+@layer theme, utilities;
+@import "tailwindcss/theme.css" layer(theme) prefix(tw);
+@import "tailwindcss/utilities.css" layer(utilities) prefix(tw);

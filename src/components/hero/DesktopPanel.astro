@@ -1,0 +1,54 @@
+---
+// Static stand-in for the hero visual (ticket 05 replaces it with the animated desktop + Panel).
+// A neutral wallpaper and the Panel at rest, showing a real Markdown note with its markers visible.
+// Pith's own type is the system font; the Panel is drawn in it, whatever the page face is.
+const lines = [
+  { cls: 'h', marker: '# ', text: 'Release notes draft' },
+  { cls: '', text: 'Pasted from the team thread, tidied before posting.' },
+  { cls: 'gap' },
+  { cls: 'li done', marker: '- [x] ', text: 'Bump version to **1.0.2**' },
+  { cls: 'li', marker: '- [ ] ', text: 'Mention the ==faster paging== fix' },
+  { cls: 'li', marker: '- [ ] ', text: 'Credit the *beta testers*' },
+];
+---
+<div class="desk" role="img" aria-label="The Pith Panel open over another window, showing a Markdown note">
+  <div class="panel-note" aria-hidden="true">
+    {lines.map((l) => (
+      <p class:list={['ln', l.cls]}>{l.marker && <span class="mk" data-mk={l.marker}></span>}{l.text}</p>
+    ))}
+    <span class="caret"></span>
+  </div>
+</div>
+
+<style>
+  .desk {
+    --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif;
+    --font-code: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+    position: absolute; inset: 0; overflow: hidden;
+    background: linear-gradient(160deg, #cfd3dc 0%, #b9bfcc 55%, #a3abbb 100%);
+  }
+  .panel-note {
+    position: absolute; left: 50%; top: 32px; transform: translateX(-50%);
+    width: min(540px, calc(100% - 48px)); height: 440px; padding: 22px 22px 40px;
+    border-radius: 16px; background: #fff; color: rgb(0 0 0 / .85);
+    font: 400 14px/21px var(--font-ui);
+    box-shadow: 0 0 0 .5px rgb(0 0 0 / .14), 0 24px 60px rgb(0 0 0 / .20), 0 4px 12px rgb(0 0 0 / .06);
+  }
+  .ln { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .ln.h { font-weight: 700; }
+  .ln.gap { min-height: 21px; }
+  .ln.li.done { color: rgb(0 0 0 / .55); }
+  /* markers come from the attribute: the kit's system.js outlines any literal [bracket] text as a leftover placeholder */
+  .mk::before { content: attr(data-mk); }
+  .mk { font: 400 13px/21px var(--font-code); color: rgb(0 0 0 / .55); }
+  .caret { display: inline-block; width: 2px; height: 17px; border-radius: 1px; background: #3b5bdb; vertical-align: -3px; }
+  @media (prefers-color-scheme: dark) {
+    .desk { background: linear-gradient(160deg, #2a2d36 0%, #20232b 55%, #181a20 100%); }
+    .panel-note {
+      background: #262628; color: rgb(255 255 255 / .86);
+      box-shadow: 0 0 0 .5px rgb(255 255 255 / .14), 0 24px 60px rgb(0 0 0 / .55), 0 4px 12px rgb(0 0 0 / .3);
+    }
+    .ln.li.done, .mk { color: rgb(255 255 255 / .55); }
+    .caret { background: #8da2f5; }
+  }
+</style>

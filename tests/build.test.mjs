@@ -1,0 +1,94 @@
+// Seam: the built page. Builds the site and checks what a visitor, a crawler or a link
+// preview sees in dist/index.html. Nothing here knows the markup structure or class names.
+import { test, before } from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, readdirSync, existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+function build(base) {
+  const out = mkdtempSync(join(tmpdir(), 'pith-site-'));
+  execFileSync('npx', ['astro', 'build', '--outDir', out], {
+    env: { ...process.env, SITE_BASE: base },
+    stdio: 'pipe',
+  });
+  return { out, html: readFileSync(join(out, 'index.html'), 'utf8') };
+}
+
+const text = (html) =>
+  html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '')
+    .replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+const meta = (html, attr, name) =>
+  html.match(new RegExp(`<meta[^>]*${attr}="${name}"[^>]*>`, 'g')) ?? [];
+const content = (tag) => tag.match(/content="([^"]*)"/)?.[1];
+
+let deploy, root;
+before(() => {
+  deploy = build('/pith-site/');
+  root = build('/');
+});
+
+test('the page says what Pith is, in the words of the spec', () => {
+  const h1 = deploy.html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1].replace(/<[^>]+>/g, '').trim();
+  assert.equal(h1, 'Markdown notes behind ⌥Space.');
+  const body = text(deploy.html);
+  assert.ok(body.includes('A live-Markdown note panel for macOS. ⌥Space opens it over any app; your focus stays where it was.'));
+  assert.ok(body.includes('Free · open source (MIT) · macOS 14+'));
+});
+
+test('head: title, description equal to the sub, language', () => {
+  const { html } = deploy;
+  assert.match(html, /<title>Pith — live-Markdown notes for macOS<\/title>/);
+  assert.match(html, /<html[^>]*lang="en"/);
+  const description = content(meta(html, 'name', 'description')[0]);
+  assert.equal(description, 'A live-Markdown note panel for macOS. ⌥Space opens it over any app; your focus stays where it was.');
+});
+
+test('head: theme-color for light and dark', () => {
+  const tags = meta(deploy.html, 'name', 'theme-color');
+  const byScheme = (scheme) => tags.find((t) => t.includes(`prefers-color-scheme: ${scheme}`));
+  assert.ok(byScheme('light'), 'light theme-color');
+  assert.ok(byScheme('dark'), 'dark theme-color');
+  assert.notEqual(content(byScheme('light')), content(byScheme('dark')));
+});
+
+test('head: canonical and share tags point at the deployed URL', () => {
+  const { html } = deploy;
+  assert.match(html, /<link[^>]*rel="canonical"[^>]*href="https:\/\/itigancov\.github\.io\/pith-site\/?"/);
+  assert.equal(content(meta(html, 'property', 'og:title')[0]), 'Pith — live-Markdown notes for macOS');
+});
+
+const localRefs = (html) =>
+  [...html.matchAll(/\b(?:href|src)="(\/[^"]*)"/g)].map((m) => m[1]).filter((u) => !u.startsWith('//'));
+
+test('deploy build: every local link and asset sits under /pith-site/', () => {
+  const refs = localRefs(deploy.html);
+  assert.ok(refs.length > 0);
+  assert.deepEqual(refs.filter((u) => !u.startsWith('/pith-site/')), []);
+});
+
+test('SITE_BASE=/ build: the same page served from the root, for the gate', () => {
+  const refs = localRefs(root.html);
+  assert.ok(refs.some((u) => u.startsWith('/assets/')));
+  assert.deepEqual(refs.filter((u) => u.startsWith('/pith-site/')), []);
+  assert.match(root.html, /rel="stylesheet"[^>]*href="\/assets\/system\.css"/);
+  assert.ok(existsSync(join(root.out, 'assets', 'system.css')));
+});
+
+test('no client JS of its own: only the taste kit scripts load', () => {
+  const srcs = [...deploy.html.matchAll(/<script[^>]*\bsrc="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(srcs.filter((s) => !s.includes('/assets/')), []);
+  assert.ok(!/\/_astro\/[^"]*\.js/.test(deploy.html));
+});
+
+test('the main action is a link that lands', () => {
+  assert.match(deploy.html, /<a[^>]*href="https:\/\/github\.com\/itigancov\/pith\/releases\/latest"[^>]*>\s*Download for Mac/);
+});
+
+test('Tailwind does not collide with the kit: no unprefixed utility named like a kit class', () => {
+  const dir = join(deploy.out, '_astro');
+  const css = (existsSync(dir) ? readdirSync(dir) : []).filter((f) => f.endsWith('.css'))
+    .map((f) => readFileSync(join(dir, f), 'utf8')).join('\n');
+  assert.ok(!/\.start-\d/.test(css), 'start-N is a kit grid class, Tailwind must be prefixed');
+});
