@@ -1,0 +1,22 @@
+{
+  "id": "stack-search",
+  "h2": "Many Notes, one Stack",
+  "lead": "Notes pile up. The Stack keeps them in order, and Search finds the one you meant.",
+  "or": "/",
+  "stack": {
+    "h3": "Page through your Notes",
+    "text": "Every Note sits in one Stack. Swipe, or page with the keys; the footer shows where you are. A new Note lands on top.",
+    "keys": [
+      { "combos": [["⌘", "N"]], "label": "New Note" },
+      { "combos": [["⇧", "⌘", "["], ["⇧", "⌘", "]"]], "label": "Previous or next Note" },
+      { "combos": [["⌘", "1"]], "label": "Latest Note" }
+    ]
+  },
+  "search": {
+    "h3": "Search every Note",
+    "text": "One field over all Notes. Matches are highlighted in each snippet, so the right row is easy to pick. Select several and move them to Trash at once.",
+    "keys": [
+      { "combos": [["⌘", "F"]], "label": "Search" }
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "stack-paging": {
+    "alt": "The Pith Panel with a Markdown note open, every Marker visible, and the Stack footer under the text"
+  },
+  "search-results": {
+    "alt": "Search in Pith: the query region in the field, and two Notes listed with the match highlighted in each snippet"
+  }
+}

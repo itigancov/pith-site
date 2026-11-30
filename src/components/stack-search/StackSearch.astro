@@ -1,0 +1,80 @@
+---
+// Stack and Search: two screens. Screen one: the Stack with ⌘N, ⇧⌘[ / ⇧⌘], ⌘1. Screen two: Search
+// with ⌘F, over its video. The media are slots (src/lib/media.ts); the words are in
+// src/content/stack-search.json.
+import copy from '../../content/stack-search.json';
+import KeyCap from '../ui/KeyCap.astro';
+import Media from '../ui/Media.astro';
+
+const rows = (keys: typeof copy.stack.keys) => keys;
+---
+<section class="section g2 stack-search" id={copy.id} aria-labelledby="stack-search-h">
+  <div class="wrap">
+    <div class="group">
+      <div class="section-head">
+        <h2 id="stack-search-h">{copy.h2}</h2>
+        <p>{copy.lead}</p>
+      </div>
+      <div class="grid fill">
+        <div class="span-5 split-col ss__text">
+          <h3>{copy.stack.h3}</h3>
+          <p>{copy.stack.text}</p>
+          <ul class="ss__keys" role="list">
+            {rows(copy.stack.keys).map((r) => (
+              <li>
+                <span class="ss__combos">
+                  {r.combos.map((combo, i) => (
+                    <>
+                      {i > 0 && <span class="ss__or" aria-hidden="true">{copy.or}</span>}
+                      <span class="ss__combo">{combo.map((k) => <KeyCap>{k}</KeyCap>)}</span>
+                    </>
+                  ))}
+                </span>
+                <span class="ss__label">{r.label}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div class="span-6 start-7 ss__media">
+          <Media slot="stack-paging" fit="fill" sizes="(min-width: 1280px) 620px, (min-width: 1024px) 50vw, 100vw" />
+        </div>
+      </div>
+    </div>
+    <div class="group">
+      <div class="grid fill">
+        <div class="span-5 split-col ss__text">
+          <h3>{copy.search.h3}</h3>
+          <p>{copy.search.text}</p>
+          <ul class="ss__keys" role="list">
+            {rows(copy.search.keys).map((r) => (
+              <li>
+                <span class="ss__combos">
+                  {r.combos.map((combo) => <span class="ss__combo">{combo.map((k) => <KeyCap>{k}</KeyCap>)}</span>)}
+                </span>
+                <span class="ss__label">{r.label}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div class="span-6 start-7 ss__media">
+          <Media slot="search-results" sizes="(min-width: 1280px) 620px, (min-width: 1024px) 50vw, 100vw" />
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .ss__text { justify-content: start; align-self: start; }
+  .ss__text > p { color: var(--muted); max-width: 46ch; margin: 0; }
+  .ss__keys { list-style: none; margin: var(--s-4) 0 0; padding: 0; display: grid; gap: var(--s-3); }
+  .ss__keys li { display: flex; align-items: center; gap: var(--s-4); min-height: 36px; }
+  .ss__combos { display: inline-flex; align-items: center; gap: var(--s-3); flex: none; }
+  .ss__combo { display: inline-flex; gap: 4px; }
+  .ss__or { color: var(--muted); }
+  .ss__label { color: var(--ink); }
+  .ss__media { min-height: 0; }
+  @media (max-width: 1023px) {
+    .ss__media { margin-top: var(--s-5); }
+  }
+</style>
