@@ -3,11 +3,15 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, extname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-export function build(base) {
+/** Recorded GitHub release the build reads instead of the network (src/lib/release.ts, PITH_RELEASE_FIXTURE). */
+export const fixturePath = (name) => fileURLToPath(new URL(`./fixtures/${name}.json`, import.meta.url));
+
+export function build(base, { release = 'release-latest' } = {}) {
   const out = mkdtempSync(join(tmpdir(), 'pith-site-'));
   execFileSync('npx', ['astro', 'build', '--outDir', out], {
-    env: { ...process.env, SITE_BASE: base },
+    env: { ...process.env, SITE_BASE: base, PITH_RELEASE_FIXTURE: fixturePath(release) },
     stdio: 'pipe',
   });
   return { out, html: readFileSync(join(out, 'index.html'), 'utf8') };

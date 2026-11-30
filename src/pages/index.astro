@@ -4,8 +4,11 @@ import site from '../content/site.json';
 import hero from '../content/hero.json';
 import footer from '../content/footer.json';
 import DesktopPanel from '../components/hero/DesktopPanel.astro';
+import CopyButton from '../components/ui/CopyButton';
+import { latestRelease, badgeLabel } from '../lib/release';
 
 const { nav, links } = site;
+const release = await latestRelease();
 ---
 <Base description={hero.sub}>
   <header class="nav">
@@ -26,9 +29,17 @@ const { nav, links } = site;
             <h1 id="hero-h">{hero.h1}</h1>
             <p class="hero__lead">{hero.sub}</p>
             <p class="t-small muted">{hero.fact}</p>
-            <div class="btn-row">
-              <a class="btn btn--primary" href={links.download}>{hero.primary}</a>
-              <a class="btn btn--secondary" href={links.repo}>{hero.secondary}</a>
+            <div class="install">
+              <div class="install__cmd">
+                <code>{hero.install.command}</code>
+                <CopyButton client:load text={hero.install.command} label={hero.install.copy} copied={hero.install.copied} name={hero.install.copyName} />
+              </div>
+              <div class="install__row">
+                <a class="btn btn--secondary" href={release.zipUrl}>
+                  <span class="install__long">{hero.download}</span><span class="install__short">{hero.downloadShort}</span>
+                </a>
+                <a class="pill install__badge" href={release.changelogUrl}>{badgeLabel(release.version)}</a>
+              </div>
             </div>
           </div>
           <div class="hero__media span-6 start-7">

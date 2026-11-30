@@ -2,3 +2,53 @@
 
 /* The nav has no centre links (one page, one action): the action stays on the right line. */
 .nav__actions { margin-left: auto; }
+
+/* Hero install actions: the command with its copy button, the zip and the version badge. */
+.install { display: grid; gap: var(--s-4); margin-top: var(--s-6); }
+.install__cmd {
+  display: flex; align-items: center; gap: var(--s-3); min-width: 0;
+  padding: var(--s-2) var(--s-2) var(--s-2) var(--s-4);
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md);
+}
+.install__cmd code {
+  flex: 1 1 0; min-width: 0; color: var(--ink);
+  font: 400 var(--t-small) / 1.45 var(--font-mono); overflow-wrap: anywhere;
+}
+.install__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-4); }
+.install__short { display: none; }
+.install__badge {
+  text-decoration: none; transition: background-color 150ms ease, border-color 150ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .install__badge:hover { background: color-mix(in oklab, var(--card) 92%, var(--ink)); border-color: var(--line-strong); }
+}
+.install__badge:focus-visible { outline-offset: 2px; }
+@media (max-width: 639px) {
+  .install__long { display: none; }
+  .install__short { display: inline; }
+  .install__badge { height: 44px; padding-inline: var(--s-4); }
+}
+
+/* CopyButton (src/components/ui/CopyButton.tsx): the kit's .btn carries hover and press; the swap
+   between "Copy" and "Copied" is opacity + a 2px blur, 200ms, both words in one grid cell so the
+   button never changes width. State flips at once on press; a status region announces it. */
+.copy { display: inline-flex; flex: none; }
+.copy__button { gap: var(--s-2); }
+.copy__icon { display: grid; flex: none; }
+.copy__icon > * {
+  transform-box: fill-box; transform-origin: center;
+  transition: opacity 200ms ease, transform 200ms var(--ease), filter 200ms ease;
+}
+.copy__icon-done { opacity: 0; transform: scale(.8); }
+[data-copied] .copy__icon-idle { opacity: 0; transform: scale(.8); }
+[data-copied] .copy__icon-done { opacity: 1; transform: none; }
+.copy__words { display: inline-grid; }
+.copy__word { grid-area: 1 / 1; text-align: center; transition: opacity 200ms ease, filter 200ms ease; }
+.copy__word--done { opacity: 0; filter: blur(2px); }
+[data-copied] .copy__word--idle { opacity: 0; filter: blur(2px); }
+[data-copied] .copy__word--done { opacity: 1; filter: none; }
+@media (prefers-reduced-motion: reduce) {
+  .copy__icon > *, .copy__word { transition: opacity 200ms ease; }
+  .copy__icon-done, [data-copied] .copy__icon-idle { transform: none; }
+  .copy__word--done, [data-copied] .copy__word--idle { filter: none; }
+}
