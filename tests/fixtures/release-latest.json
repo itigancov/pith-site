@@ -1,0 +1,24 @@
+{
+  "html_url": "https://github.com/itigancov/pith/releases/tag/v0.2.0",
+  "id": 460671921,
+  "tag_name": "v0.2.0",
+  "target_commitish": "main",
+  "name": "Pith 0.2.0",
+  "draft": false,
+  "prerelease": false,
+  "created_at": "2026-11-27T14:01:08Z",
+  "published_at": "2026-11-27T14:01:15Z",
+  "body": "### Changed\n\n- The Panel stays over the other apps, also across Spaces and full-screen apps, until you hide it with the Hotkey or Esc; losing focus no longer hides it. The Hotkey on a shown Panel without focus focuses it instead of hiding it.\n- The Note, Search and the Trash use the system overlay scroller whatever the system setting or input device: it appears on scrolling, fades out, takes no width and follows the theme.\n",
+  "assets": [
+    {
+      "id": 800714812,
+      "name": "Pith-0.2.0.zip",
+      "content_type": "application/zip",
+      "state": "uploaded",
+      "size": 3162464,
+      "digest": "sha256:246232aa3062ef4956176dd1ef995812ff320082b9daf9f2b7ece663bef97128",
+      "download_count": 4,
+      "browser_download_url": "https://github.com/itigancov/pith/releases/download/v0.2.0/Pith-0.2.0.zip"
+    }
+  ]
+}

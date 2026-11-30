@@ -23,7 +23,8 @@ One-page static landing site for Pith (a live-Markdown note app for macOS), at h
 - `src/styles/global.css` — Tailwind (prefixed `tw:`, layered under the kit); `src/styles/page.css` — page CSS the kit lacks, loaded after the kit
 - `public/assets/` — the taste kit, copied by `scripts/sync-kit.sh`, loaded as plain files with `is:inline`. Never edit it
 - `.taste-skill/waivers.json` — the gate's waivers, each with a reason (max 5). The rest of `.taste-skill/` is working state, ignored
-- `tests/` — build tests; `.github/workflows/ci.yml` (PR: build, tests, gate), `pages.yml` (deploy on push to `main`, daily, manual)
+- `src/lib/release.ts` — Pith's latest release at build time (`latestRelease()`, `badgeLabel()`); reads `GITHUB_TOKEN` when set, throws (build fails) on an HTTP error or a missing `Pith-<version>.zip`. Pages import it; never hard-code a version or a zip link
+- `tests/` — build tests, `release.test.mjs` on recorded API responses in `tests/fixtures/`; `.github/workflows/ci.yml` (PR: build, tests, gate), `pages.yml` (deploy on push to `main`, daily, manual)
 - `docs/adr/` — decisions
 
 ## Rules
