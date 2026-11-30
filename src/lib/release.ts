@@ -1,6 +1,8 @@
 // Pith's latest release, read at build time. The only logic on the site.
 // A failed request or a missing zip throws: a failed build beats a stale download link.
 
+import { readFile } from 'node:fs/promises';
+
 const REPO = 'itigancov/pith';
 
 export interface Release {
@@ -71,9 +73,18 @@ export async function getRelease(options: ReleaseOptions = {}): Promise<Release>
 }
 
 let latest: Promise<Release> | undefined;
-/** The release for this build, fetched once and shared by every page and component. */
+/**
+ * The release for this build, fetched once and shared by every page and component.
+ * Test seam: when PITH_RELEASE_FIXTURE names a file of a recorded API response, the build reads
+ * that instead of the network. Only the tests set it.
+ */
 export function latestRelease(): Promise<Release> {
-  return (latest ??= getRelease());
+  return (latest ??= getRelease({ fetch: recordedFetch(process.env.PITH_RELEASE_FIXTURE) }));
+}
+
+function recordedFetch(file: string | undefined): typeof fetch | undefined {
+  if (!file) return undefined;
+  return async () => new Response(await readFile(file, 'utf8'), { status: 200, headers: { 'content-type': 'application/json' } });
 }
 
 /** `v0.2 · early` while the major version is 0, `v1.0` after. */

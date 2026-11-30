@@ -3,6 +3,13 @@
   "sub": "A live-Markdown note panel for macOS. ⌥Space opens it over any app; your focus stays where it was.",
   "fact": "Free · open source (MIT) · macOS 14+",
   "primary": "Download for Mac",
-  "secondary": "Read the source",
+  "install": {
+    "command": "brew install --cask itigancov/tap/pith",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyName": "Copy install command"
+  },
+  "download": "Download .zip",
+  "downloadShort": "Download for Mac",
   "visualLabel": "The Pith Panel open over another window, showing a Markdown note"
 }

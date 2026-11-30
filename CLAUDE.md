@@ -26,8 +26,9 @@ One-page static landing site for Pith (a live-Markdown note app for macOS), at h
 - `src/styles/global.css` — Tailwind (prefixed `tw:`, layered under the kit); `src/styles/page.css` — page CSS the kit lacks, loaded after the kit
 - `public/assets/` — the taste kit, copied by `scripts/sync-kit.sh`, loaded as plain files with `is:inline`. Never edit it
 - `.taste-skill/waivers.json` — the gate's waivers, each with a reason (max 5). The rest of `.taste-skill/` is working state, ignored
-- `src/lib/release.ts` — Pith's latest release at build time (`latestRelease()`, `badgeLabel()`); reads `GITHUB_TOKEN` when set, throws (build fails) on an HTTP error or a missing `Pith-<version>.zip`. Pages import it; never hard-code a version or a zip link
-- `tests/` — build tests, `release.test.mjs` on recorded API responses in `tests/fixtures/`; `.github/workflows/ci.yml` (PR: build, tests, gate), `pages.yml` (deploy on push to `main`, daily, manual)
+- `src/lib/release.ts` — Pith's latest release at build time (`latestRelease()`, `badgeLabel()`); reads `GITHUB_TOKEN` when set, throws (build fails) on an HTTP error or a missing `Pith-<version>.zip`. Pages import it; never hard-code a version or a zip link. Test seam: `PITH_RELEASE_FIXTURE=<file>` makes `latestRelease()` read a recorded API response instead of the network (`build()` in `tests/helpers.mjs` sets it; option `{ release: '<fixture name>' }`)
+- `src/components/ui/CopyButton.tsx` — the copy button island (React, `@astrojs/react`): `<CopyButton client:load text label copied name? />`; all words from the caller's content file; styles `.copy*` in `page.css`. Reuse it for any command to copy
+- `tests/` — build tests, `release.test.mjs` on recorded API responses in `tests/fixtures/`, `copy-button.test.mjs` (the island in jsdom); `.github/workflows/ci.yml` (PR: build, tests, gate), `pages.yml` (deploy on push to `main`, daily, manual)
 - `docs/adr/` — decisions
 
 ## Rules
