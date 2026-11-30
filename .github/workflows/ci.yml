@@ -1,0 +1,56 @@
+name: ci
+
+on:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # Required check of the `main` ruleset (scripts/setup-github.sh). Keep the job name in sync with it.
+  build-and-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Reads Pith's latest release at build time (public repo; the token only lifts the rate limit).
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+
+      - name: Build and test
+        run: |
+          npm run build
+          npm test
+
+      # The gate needs the whole kit (its scripts and assets), at the commit in scripts/kit-version.
+      - name: Fetch the taste kit
+        run: |
+          rev="$(cat scripts/kit-version)"
+          git clone --quiet --filter=blob:none --no-checkout https://github.com/Leonxlnx/taste-skill.git "$RUNNER_TEMP/taste"
+          git -C "$RUNNER_TEMP/taste" sparse-checkout set skills/taste-skill
+          git -C "$RUNNER_TEMP/taste" checkout --quiet "$rev"
+          echo "TASTE_SKILL=$RUNNER_TEMP/taste/skills/taste-skill" >> "$GITHUB_ENV"
+
+      - name: public/assets is the kit, unedited
+        run: |
+          scripts/sync-kit.sh "$TASTE_SKILL"
+          git diff --exit-code --stat -- public/assets
+
+      # Builds dist-gate with SITE_BASE=/, arms the gate (it is OFF until armed), runs it, and reads the
+      # last line: GATE: PASS or GATE: OPEN passes, anything else fails.
+      - name: Design gate
+        run: npm run gate
+
+      - name: Gate result
+        if: always()
+        run: |
+          test -f .taste-skill/last-gate.txt && grep -E '^GATE:' .taste-skill/last-gate.txt | tail -1 >> "$GITHUB_STEP_SUMMARY" || true

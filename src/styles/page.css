@@ -1,0 +1,4 @@
+/* Page CSS: only what the kit lacks. Loaded after the kit's stylesheets. Never edit the kit's files. */
+
+/* The nav has no centre links (one page, one action): the action stays on the right line. */
+.nav__actions { margin-left: auto; }

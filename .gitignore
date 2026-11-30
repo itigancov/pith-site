@@ -1,0 +1,13 @@
+node_modules/
+dist/
+dist-gate/
+.astro/
+.DS_Store
+
+# taste kit working files; only the waivers are committed
+.taste-skill/*
+!.taste-skill/waivers.json
+shots/
+tools/
+.claude/worktrees/
+.claude/settings.local.json
