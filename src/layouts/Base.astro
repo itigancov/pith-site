@@ -3,15 +3,16 @@
 // The kit is plain files in public/assets (scripts/sync-kit.sh), loaded as-is, never bundled:
 // `is:inline` keeps Astro from hashing or moving them (the gate diffs them against the kit).
 import '../styles/global.css';
+import '../styles/tokens.css';
 import '../styles/page.css';
-import copy from '../content/copy.json';
+import site from '../content/site.json';
 import { url, absoluteUrl } from '../lib/url';
 
 interface Props {
   title?: string;
   description: string;
 }
-const { title = copy.title, description } = Astro.props;
+const { title = site.title, description } = Astro.props;
 const canonical = absoluteUrl('', Astro.site);
 const kit = (path: string) => url(`assets/${path}`);
 ---
@@ -28,6 +29,7 @@ const kit = (path: string) => url(`assets/${path}`);
   <meta property="og:description" content={description}>
   <meta property="og:url" content={canonical}>
   <!-- ticket 10: og:image, twitter:card summary_large_image, favicon and touch icon -->
+  <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#e7e6e2" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#161618" media="(prefers-color-scheme: dark)">
   <meta name="site-kind" content="software">
@@ -57,18 +59,7 @@ const kit = (path: string) => url(`assets/${path}`);
       --display-tracking-xl: -0.045em;
     }
   </style>
-  <!-- The kit has no dark mode. Dark is the same tokens swapped, from the system setting only
-       (values: the app's own dark canvas and Ink). -->
-  <style is:inline>
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --p-bg: #161618; --p-surface: #262628; --p-ink: #f2f2f4; --p-muted: #a1a1a6;
-        --p-accent: #8da2f5; --p-accent-ink: #161618; --p-action: #8da2f5; --p-action-ink: #161618;
-        --p-inv-bg: #e7e6e2; --p-inv-surface: #ffffff; --p-inv-ink: #1d1d1f; --p-inv-muted: #55555a;
-        --p-inv-accent: #3b5bdb; --p-inv-accent-ink: #e7e6e2; --p-inv-action: #1d1d1f; --p-inv-action-ink: #e7e6e2;
-      }
-    }
-  </style>
+  <!-- Dark (the kit has none) and the app's own --pith-* tokens: src/styles/tokens.css, after this block. -->
   <script is:inline>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
   <script is:inline src={kit('backgrounds/backgrounds.js')}></script>
 </head>

@@ -1,0 +1,111 @@
+/* Tokens: every colour, face and radius the page sets beyond the kit's printed `:root` block (Base.astro).
+   Two families:
+   - `--p-*` are the kit's tokens. Light is the `start.mjs brand` block, as printed, in Base.astro; dark is
+     here. The kit has no dark mode, so dark swaps the same tokens, from the system setting only.
+   - `--pith-*` are the app's own (Pith's artboards and Theme.swift), for every rebuild of Pith's UI on
+     the page: the Panel, key caps, the toast, Search rows. Never hard-code these values in a component.
+   Every colour token has a light and a dark value (tests/design.test.mjs checks it). Never violet. */
+
+:root {
+  /* Type: Pith is set in the macOS system font; the page chrome uses the kit face (Geist). */
+  --pith-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif;
+  --pith-font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+  --pith-size: 14px;           /* editor text; line height 1.5 */
+  --pith-leading: 21px;
+  --pith-size-mono: 13px;      /* Markers and code: one size below the text */
+  --pith-size-small: 13px;     /* toast, snippets */
+
+  /* Radii (the app's; the page's own come from the kit's soft scale, --r-sm/md/lg) */
+  --pith-r-panel: 16px;
+  --pith-r-window: 16px;
+  --pith-r-menu: 12px;
+  --pith-r-row: 10px;          /* Search field and rows, Settings groups */
+  --pith-r-key: 7px;
+  --pith-r-code: 4px;          /* inline code, highlight */
+  --pith-r-block: 5px;         /* code block */
+  --pith-r-toast: 17px;
+
+  /* Motion for the page's own bits (Panel, toast, typing); the kit's .btn keeps the kit's motion. */
+  --pith-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --pith-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --pith-fade: 150ms;          /* the real Panel's show/hide fade */
+
+  /* Desktop behind the Panel: a neutral wallpaper and an unbranded window */
+  --pith-canvas: #e7e6e2;
+  --pith-wallpaper: linear-gradient(160deg, #cfd3dc 0%, #b9bfcc 55%, #a3abbb 100%);
+  --pith-window-bg: #f4f3f0;
+  --pith-window-shadow: 0 0 0 .5px rgba(0, 0, 0, .10), 0 6px 18px rgba(0, 0, 0, .06);
+
+  /* Panel and Note */
+  --pith-panel-bg: #ffffff;
+  --pith-panel-shadow: 0 0 0 .5px rgba(0, 0, 0, .14), 0 24px 60px rgba(0, 0, 0, .20), 0 4px 12px rgba(0, 0, 0, .06);
+  --pith-text: rgba(0, 0, 0, .85);
+  --pith-secondary: rgba(0, 0, 0, .55);      /* Markers, done tasks, snippets */
+  --pith-accent: #3b5bdb;                    /* Ink: caret, selection, switches, the icon's caret */
+  --pith-selection: rgba(59, 91, 219, .22);
+  --pith-highlight: rgba(255, 204, 0, .25);  /* ==highlight== */
+  --pith-code-bg: rgba(116, 116, 128, .10);
+  --pith-link: #0068da;
+  --pith-dot: rgba(0, 0, 0, .12);            /* Stack footer dots */
+  --pith-dot-current: rgba(0, 0, 0, .30);
+  --pith-danger: #b42318;
+
+  /* Search */
+  --pith-field-bg: rgba(116, 116, 128, .08);
+  --pith-row-selected: rgba(59, 91, 219, .12);
+  --pith-hit-bg: rgba(59, 91, 219, .14);
+  --pith-hit-text: rgba(0, 0, 0, .88);
+
+  /* Key caps */
+  --pith-key-bg: #ffffff;
+  --pith-key-ink: #1d1d1f;
+  --pith-key-shadow: 0 0 0 .5px rgba(0, 0, 0, .18), 0 1px 0 rgba(0, 0, 0, .12);
+
+  /* Toast (always a dark pill) */
+  --pith-toast-bg: rgba(32, 32, 34, .94);
+  --pith-toast-ink: rgba(255, 255, 255, .92);
+  --pith-toast-action: #8da2f5;
+  --pith-toast-shadow: 0 6px 18px rgba(0, 0, 0, .18);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* kit tokens: the app's dark canvas and Ink; the inverse band turns light */
+    --p-bg: #161618; --p-surface: #262628; --p-ink: #f2f2f4; --p-muted: #a1a1a6;
+    --p-accent: #8da2f5; --p-accent-ink: #161618; --p-action: #8da2f5; --p-action-ink: #161618;
+    --p-inv-bg: #e7e6e2; --p-inv-surface: #ffffff; --p-inv-ink: #1d1d1f; --p-inv-muted: #55555a;
+    --p-inv-accent: #3b5bdb; --p-inv-accent-ink: #e7e6e2; --p-inv-action: #1d1d1f; --p-inv-action-ink: #e7e6e2;
+
+    --pith-canvas: #161618;
+    --pith-wallpaper: linear-gradient(160deg, #2a2d36 0%, #20232b 55%, #181a20 100%);
+    --pith-window-bg: #202022;
+    --pith-window-shadow: 0 0 0 .5px rgba(255, 255, 255, .08), 0 6px 18px rgba(0, 0, 0, .30);
+
+    --pith-panel-bg: #262628;
+    --pith-panel-shadow: 0 0 0 .5px rgba(255, 255, 255, .14), 0 24px 60px rgba(0, 0, 0, .55), 0 4px 12px rgba(0, 0, 0, .30);
+    --pith-text: rgba(255, 255, 255, .86);
+    --pith-secondary: rgba(255, 255, 255, .55);
+    --pith-accent: #8da2f5;
+    --pith-selection: rgba(141, 162, 245, .30);
+    --pith-highlight: rgba(255, 214, 10, .35);
+    --pith-code-bg: rgba(118, 118, 128, .22);
+    --pith-link: #419cff;
+    --pith-dot: rgba(255, 255, 255, .13);
+    --pith-dot-current: rgba(255, 255, 255, .34);
+    --pith-danger: #ff6b5f;
+
+    --pith-field-bg: rgba(118, 118, 128, .24);
+    --pith-row-selected: rgba(141, 162, 245, .18);
+    --pith-hit-bg: rgba(141, 162, 245, .24);
+    --pith-hit-text: rgba(255, 255, 255, .92);
+
+    --pith-key-bg: rgba(255, 255, 255, .12);
+    --pith-key-ink: rgba(255, 255, 255, .90);
+    --pith-key-shadow: 0 0 0 .5px rgba(255, 255, 255, .18), 0 1px 0 rgba(0, 0, 0, .50);
+
+    --pith-toast-bg: rgba(60, 60, 64, .94);
+    --pith-toast-ink: rgba(255, 255, 255, .92);
+    --pith-toast-action: #8da2f5;
+    --pith-toast-shadow: 0 0 0 .5px rgba(255, 255, 255, .12), 0 6px 18px rgba(0, 0, 0, .35);
+  }
+}

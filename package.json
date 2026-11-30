@@ -10,7 +10,7 @@
     "build": "astro build",
     "build:gate": "SITE_BASE=/ astro build --outDir dist-gate",
     "preview": "astro preview",
-    "test": "node --test tests/",
+    "test": "node --test --test-concurrency=1 tests/",
     "gate": "scripts/gate.sh"
   },
   "dependencies": {

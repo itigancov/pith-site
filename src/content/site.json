@@ -1,0 +1,12 @@
+{
+  "title": "Pith — live-Markdown notes for macOS",
+  "name": "Pith",
+  "skipLink": "Skip to content",
+  "nav": {
+    "action": "Download for Mac"
+  },
+  "links": {
+    "download": "https://github.com/itigancov/pith/releases/latest",
+    "repo": "https://github.com/itigancov/pith"
+  }
+}
