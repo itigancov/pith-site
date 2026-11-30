@@ -66,10 +66,11 @@ test('SITE_BASE=/ build: the same page served from the root, for the gate', () =
   assert.ok(existsSync(join(root.out, 'assets', 'system.css')));
 });
 
-test('no client JS of its own: only the taste kit scripts load', () => {
+test('no client JS of its own beyond the copy button island: other scripts are the taste kit', () => {
   const srcs = [...deploy.html.matchAll(/<script[^>]*\bsrc="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(srcs.filter((s) => !s.includes('/assets/')), []);
-  assert.ok(!/\/_astro\/[^"]*\.js/.test(deploy.html));
+  const islands = [...deploy.html.matchAll(/<astro-island\b[^>]*component-url="([^"]*)"/g)].map((m) => m[1]);
+  assert.ok(islands.every((u) => /CopyButton/.test(u)), islands.join(' '));
 });
 
 test('the main action is a link that lands', () => {

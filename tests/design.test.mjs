@@ -85,6 +85,8 @@ test('never violet: no colour of the page\'s own falls in the violet band', () =
 
 test('all copy comes from the content files', () => {
   const corpus = contentStrings(CONTENT);
-  const stray = pageCopy(site.html).filter((s) => !corpus.some((c) => c.includes(s)));
+  // Release data is not copy: the badge reads the version of the recorded release (tests/fixtures/release-latest.json).
+  const fromRelease = ['v0.2 · early'];
+  const stray = pageCopy(site.html).filter((s) => !fromRelease.includes(s) && !corpus.some((c) => c.includes(s)));
   assert.deepEqual(stray, []);
 });
