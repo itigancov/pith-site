@@ -1,0 +1,15 @@
+---
+// One key of a shortcut, drawn as Pith draws it (artboards: Stack-New, Onboarding): `<KeyCap>⌘</KeyCap>`.
+// A shortcut is a row of caps, one key each. Every value comes from the --pith-* key tokens, light and dark.
+---
+<kbd class="keycap"><slot /></kbd>
+
+<style>
+  .keycap {
+    display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
+    min-width: 30px; height: 30px; padding: 0 8px;
+    border-radius: var(--pith-r-key); background: var(--pith-key-bg); color: var(--pith-key-ink);
+    box-shadow: var(--pith-key-shadow);
+    font: 400 var(--pith-size-mono) / 1 var(--pith-font);
+  }
+</style>

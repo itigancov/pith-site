@@ -1,46 +1,100 @@
 ---
-// Static stand-in for the hero visual (ticket 05 replaces it with the animated desktop + Panel).
-// A neutral wallpaper and the Panel at rest, showing a real Markdown note with its Markers visible.
-// Every value comes from the app's tokens (src/styles/tokens.css: --pith-*), light and dark.
+// The hero visual: a Mac desktop (a neutral wallpaper, another app's window out of focus) where ⌥ Space
+// light up and the Panel slides in over the window with a real Markdown Note. Plays once on load, about
+// 1 s, CSS only, then rests. Reduced motion, no script, print and the kit's data-motion="off" show the
+// last frame: the Panel open, the keys at rest. Values from the app's tokens (--pith-*), light and dark.
+// The slide is the page's explanation of the Hotkey: the real Panel only fades in, in 150ms.
+//
+// Layout: the Panel keeps the app's size (540 x 440, narrower only when the screen is) and floats over the
+// window as the artboards draw it, past its edge; where the hero is short (a phone) the keys move above it
+// and the hero's frame crops the Panel at the bottom, as a screenshot would.
 import hero from '../../content/hero.json';
+import keys from '../../content/keys.json';
 import note from '../../content/notes/hero.md?raw';
-import { noteLines } from '../../lib/note';
+import Panel from '../ui/Panel.astro';
+import KeyCap from '../ui/KeyCap.astro';
 
-const lines = noteLines(note);
+// another app's window, drawn as blurred lines of a sidebar and a page: widths in % of their column
+const side = [62, 78, 54, 70, 46];
+const page = [44, 92, 86, 90, 64, 0, 88, 94, 72, 0, 90, 84];
 ---
 <div class="desk" role="img" aria-label={hero.visualLabel}>
-  <div class="panel-note" aria-hidden="true">
-    {lines.map((l) => (
-      <p class:list={['ln', l.kind]}>{l.marker && <span class="mk" data-mk={l.marker}></span>}{l.text}</p>
-    ))}
-    <span class="caret"></span>
+  <div class="desk__window" aria-hidden="true">
+    <div class="desk__bar"><i></i><i></i><i></i></div>
+    <div class="desk__body">
+      <div class="desk__side">{side.map((w) => <i style={`--w: ${w}%`}></i>)}</div>
+      <div class="desk__page">{page.map((w) => <i style={`--w: ${w}%`}></i>)}</div>
+    </div>
   </div>
+  <Panel class="desk__panel" note={note} stack={{ count: 7, current: 2 }} />
+  <div class="desk__keys" aria-hidden="true">{keys.hotkey.map((k) => <KeyCap>{k}</KeyCap>)}</div>
 </div>
 
 <style>
+  /* the hero's frame (.hero__media) clips the desk; sizes are in the desk's own units (cqw, cqh) */
   .desk {
-    position: absolute; inset: 0; overflow: hidden;
+    position: absolute; inset: 0; container-type: size;
     background: var(--pith-wallpaper);
   }
-  .panel-note {
-    position: absolute; left: 50%; top: 32px; transform: translateX(-50%);
-    width: min(540px, calc(100% - 48px)); height: 440px; padding: 22px 22px 40px;
-    border-radius: var(--pith-r-panel); background: var(--pith-panel-bg); color: var(--pith-text);
-    font: 400 var(--pith-size) / var(--pith-leading) var(--pith-font);
-    box-shadow: var(--pith-panel-shadow);
+  .desk > * {
+    --pad: clamp(16px, 4cqw, 24px);                       /* the Panel to the desk's right edge */
+    --gap: clamp(14px, 4cqh, 28px);                       /* the Panel to the keys */
+    --keys: 30px;
+    --pw: min(540px, 100cqw - 2 * var(--pad));
+    --ph: 440px;
+    /* the Panel and the keys centred as one block, the window's bar always showing above the Panel */
+    --top: max(clamp(52px, 15cqh, 108px), (100cqh - var(--ph) - var(--gap) - var(--keys)) / 2);
+    --keys-top: calc(var(--top) + var(--ph) + var(--gap));
   }
-  .ln { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .ln.heading { font-weight: 700; }
-  .ln.blank { min-height: var(--pith-leading); }
-  .ln.done { color: var(--pith-secondary); }
-  /* hanging indent: a wrapped line starts under the text, not under the Marker (as in the app) */
-  .ln.task, .ln.done { padding-left: 47px; text-indent: -47px; }
-  .ln.list { padding-left: 16px; text-indent: -16px; }
-  /* Markers come from the attribute: the kit's system.js outlines any literal [bracket] text as a leftover placeholder */
-  .mk::before { content: attr(data-mk); }
-  .mk { font: 400 var(--pith-size-mono) / var(--pith-leading) var(--pith-font-mono); color: var(--pith-secondary); }
-  .caret {
-    display: inline-block; width: 2px; height: 17px; border-radius: 1px;
-    background: var(--pith-accent); vertical-align: -3px;
+  @container (max-height: 600px) {
+    /* a short hero: the keys on top, the Panel under them, cropped by the frame */
+    .desk > * {
+      --keys-top: clamp(14px, 5cqh, 24px);
+      --top: calc(var(--keys-top) + var(--keys) + 40px);
+    }
   }
+
+  /* another app's window, out of focus behind the Panel: no name, no brand */
+  .desk__window {
+    position: absolute; left: 4%; top: calc(var(--top) - clamp(34px, 8cqh, 56px)); width: 76%; height: 66%;
+    display: flex; flex-direction: column; overflow: hidden;
+    border-radius: var(--pith-r-window); background: var(--pith-window-bg); box-shadow: var(--pith-window-shadow);
+    filter: blur(var(--pith-window-blur));
+  }
+  .desk__window i { display: block; border-radius: var(--pith-r-code); background: var(--pith-window-line); }
+  .desk__bar { flex: none; display: flex; gap: 8px; align-items: center; height: 36px; padding: 0 14px; background: var(--pith-window-bar); }
+  .desk__bar i { width: 12px; height: 12px; border-radius: 50%; background: var(--pith-window-dot); }
+  .desk__body { flex: 1; display: flex; gap: 28px; padding: 22px 24px; }
+  .desk__side { flex: 0 0 22%; display: grid; align-content: start; gap: 14px; }
+  .desk__page { flex: 1; display: grid; align-content: start; gap: 12px; }
+  .desk__side i, .desk__page i { width: var(--w); height: 9px; }
+  .desk__page i:first-child { height: 16px; }
+
+  /* the Panel over the window, a little to the right; the keys centred under it (or over it) */
+  .desk > .desk__panel { position: absolute; right: var(--pad); top: var(--top); --panel-w: var(--pw); --panel-h: var(--ph); }
+  .desk__keys {
+    position: absolute; right: var(--pad); top: var(--keys-top); width: var(--pw);
+    display: flex; justify-content: center; gap: 6px;
+  }
+  .desk__keys :global(kbd) { position: relative; isolation: isolate; }
+  .desk__keys :global(kbd:last-child) { min-width: 64px; }
+  /* a held key: Ink tint and ring, under the label */
+  .desk__keys :global(kbd)::after {
+    content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; opacity: 0;
+    background: var(--pith-key-lit); box-shadow: inset 0 0 0 1px var(--pith-accent);
+  }
+
+  /* once on load: ⌥, then Space light; the Panel arrives on Space; the keys let go.
+     ⌥ 150-900ms, Space 230-980ms, the Panel 380-880ms. */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="off"]) .desk__keys :global(kbd) { animation: hero-key-press 750ms ease 150ms backwards; }
+    :root:not([data-motion="off"]) .desk__keys :global(kbd)::after { animation: hero-key-lit 750ms ease 150ms backwards; }
+    :root:not([data-motion="off"]) .desk__keys :global(kbd + kbd),
+    :root:not([data-motion="off"]) .desk__keys :global(kbd + kbd)::after { animation-delay: 230ms; }
+    :root:not([data-motion="off"]) .desk > .desk__panel { animation: hero-panel-in 500ms var(--pith-ease-out) 380ms backwards; }
+  }
+  @keyframes hero-key-press { 0%, 100% { transform: none; } 15%, 60% { transform: translateY(1px); } }
+  @keyframes hero-key-lit { 0%, 100% { opacity: 0; } 15%, 60% { opacity: 1; } }
+  /* the Panel is solid early (the window never shows through it for long), then settles */
+  @keyframes hero-panel-in { 0% { opacity: 0; transform: translateY(20px) scale(.97); } 35% { opacity: 1; } }
 </style>

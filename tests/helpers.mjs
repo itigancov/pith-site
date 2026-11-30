@@ -23,8 +23,9 @@ const squash = (s) => s.replace(/\s+/g, ' ').trim();
 
 /** Every piece of text a visitor or a screen reader meets: text runs, accessible names, alt text, the title. */
 export function pageCopy(html) {
-  const body = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '');
-  const runs = body.split(/<[^>]+>/).map((s) => squash(decode(s))).filter(Boolean);
+  const body = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->/g, '');
+  // a tag ends at the first `>` outside a quoted attribute value (a Marker attribute may hold `>`)
+  const runs = body.split(/<(?:[^>"']|"[^"]*"|'[^']*')+>/).map((s) => squash(decode(s))).filter(Boolean);
   const attrs = [...body.matchAll(/\b(?:aria-label|alt|title|placeholder)="([^"]*)"/g)]
     .map((m) => squash(decode(m[1]))).filter(Boolean);
   const head = [...html.matchAll(/<meta[^>]*name="description"[^>]*content="([^"]*)"/g)].map((m) => squash(decode(m[1])));

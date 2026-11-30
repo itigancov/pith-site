@@ -24,17 +24,26 @@
   --pith-r-code: 4px;          /* inline code, highlight */
   --pith-r-block: 5px;         /* code block */
   --pith-r-toast: 17px;
+  --pith-r-dot: 3px;           /* Stack dots */
+  --pith-r-caret: 1px;
 
   /* Motion for the page's own bits (Panel, toast, typing); the kit's .btn keeps the kit's motion. */
   --pith-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --pith-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --pith-fade: 150ms;          /* the real Panel's show/hide fade */
 
-  /* Desktop behind the Panel: a neutral wallpaper and an unbranded window */
+  /* Desktop behind the Panel: a neutral wallpaper and an unbranded window, out of focus */
   --pith-canvas: #e7e6e2;
-  --pith-wallpaper: linear-gradient(160deg, #cfd3dc 0%, #b9bfcc 55%, #a3abbb 100%);
+  --pith-wallpaper:
+    radial-gradient(120% 80% at 12% 0%, #e3e5ea 0%, transparent 60%),
+    radial-gradient(90% 70% at 100% 100%, #9ea6b6 0%, transparent 70%),
+    linear-gradient(160deg, #d3d7df 0%, #bcc2ce 55%, #a9b0bf 100%);
   --pith-window-bg: #f4f3f0;
+  --pith-window-bar: #e9e8e4;
+  --pith-window-line: rgba(0, 0, 0, .10);
+  --pith-window-dot: rgba(0, 0, 0, .16);
   --pith-window-shadow: 0 0 0 .5px rgba(0, 0, 0, .10), 0 6px 18px rgba(0, 0, 0, .06);
+  --pith-window-blur: 3px;
 
   /* Panel and Note */
   --pith-panel-bg: #ffffff;
@@ -60,6 +69,7 @@
   --pith-key-bg: #ffffff;
   --pith-key-ink: #1d1d1f;
   --pith-key-shadow: 0 0 0 .5px rgba(0, 0, 0, .18), 0 1px 0 rgba(0, 0, 0, .12);
+  --pith-key-lit: rgba(59, 91, 219, .16);    /* a key held down: Ink tint and ring */
 
   /* Toast (always a dark pill) */
   --pith-toast-bg: rgba(32, 32, 34, .94);
@@ -77,8 +87,14 @@
     --p-inv-accent: #3b5bdb; --p-inv-accent-ink: #e7e6e2; --p-inv-action: #1d1d1f; --p-inv-action-ink: #e7e6e2;
 
     --pith-canvas: #161618;
-    --pith-wallpaper: linear-gradient(160deg, #2a2d36 0%, #20232b 55%, #181a20 100%);
+    --pith-wallpaper:
+      radial-gradient(120% 80% at 12% 0%, #343842 0%, transparent 60%),
+      radial-gradient(90% 70% at 100% 100%, #121419 0%, transparent 70%),
+      linear-gradient(160deg, #2b2e37 0%, #21242c 55%, #191b21 100%);
     --pith-window-bg: #202022;
+    --pith-window-bar: #29292b;
+    --pith-window-line: rgba(255, 255, 255, .10);
+    --pith-window-dot: rgba(255, 255, 255, .18);
     --pith-window-shadow: 0 0 0 .5px rgba(255, 255, 255, .08), 0 6px 18px rgba(0, 0, 0, .30);
 
     --pith-panel-bg: #262628;
@@ -102,6 +118,7 @@
     --pith-key-bg: rgba(255, 255, 255, .12);
     --pith-key-ink: rgba(255, 255, 255, .90);
     --pith-key-shadow: 0 0 0 .5px rgba(255, 255, 255, .18), 0 1px 0 rgba(0, 0, 0, .50);
+    --pith-key-lit: rgba(141, 162, 245, .30);
 
     --pith-toast-bg: rgba(60, 60, 64, .94);
     --pith-toast-ink: rgba(255, 255, 255, .92);
