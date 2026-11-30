@@ -1,1 +1,4 @@
-[{"check":"moment-none","target":"(the page)","reason":"no kit moment fits the spec page; its one dealt moment is the custom live-Markdown typing (ticket 06)"}]
+[
+  {"check":"moment-none","target":"(the page)","reason":"no kit moment fits the spec page; its one dealt moment is the custom live-Markdown typing (ticket 06)"},
+  {"check":"no-visual","target":"section#install","reason":"install is commands to copy and steps to follow, as the spec lists; like pricing and order sections it has no picture"}
+]

@@ -1,0 +1,66 @@
+---
+// Install: Homebrew first (four commands, each copyable), then the zip with the Gatekeeper steps.
+// Requirements sit in the heading block, above both options. All words: src/content/install.json.
+import install from '../../content/install.json';
+import CopyButton from '../ui/CopyButton';
+import { latestRelease } from '../../lib/release';
+
+const release = await latestRelease();
+const { brew, zip } = install;
+---
+<section id="install" style="--hm: 2" aria-labelledby="install-h">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="install-h">{install.heading}</h2>
+      <p>{install.requirements}</p>
+    </div>
+    <div class="grid install-grid">
+      <div class="card span-6 install-opt">
+        <h3>{brew.heading}</h3>
+        <p class="muted">{brew.lead}</p>
+        <ul class="cmds">
+          {brew.commands.map((c) => (
+            <li>
+              <span class="t-small muted">{c.label}</span>
+              <div class="install__cmd">
+                <code>{c.command.split(' ').map((t, i) => <>{i > 0 && ' '}<span class="tok">{t}</span></>)}</code>
+                <CopyButton client:load text={c.command} label={install.copy} copied={install.copied} name={c.copyName} />
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="card span-6 install-opt">
+        <h3>{zip.heading}</h3>
+        <p class="muted">{zip.notarized}</p>
+        <ol class="steps">
+          {zip.steps.map((s) => (
+            <li><span>{'link' in s && <><a href={release.zipUrl}>{s.link}</a>{' '}</>}{s.text}</span></li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  /* Two options side by side; one column on a phone (the kit's grid). Commands reuse .install__cmd. */
+  .install-opt { display: grid; align-content: start; gap: var(--s-4); }
+  .install-opt h3 { font: 500 var(--t-h3) / 1.25 var(--font-display); letter-spacing: var(--display-tracking); }
+  .cmds { display: grid; gap: var(--s-4); margin: 0; padding: 0; list-style: none; }
+  .cmds li { display: grid; gap: var(--s-2); min-width: 0; }
+  .steps { display: grid; gap: var(--s-3); margin: 0; padding: 0; list-style: none; counter-reset: step; }
+  .steps li { display: grid; grid-template-columns: 28px 1fr; gap: var(--s-3); counter-increment: step; }
+  /* a command breaks between words, never inside a flag */
+  .cmds .tok { white-space: nowrap; }
+  @media (max-width: 639px) {
+    .cmds .install__cmd { flex-wrap: wrap; padding: var(--s-3); }
+    .cmds .install__cmd code { flex-basis: 100%; }
+    .cmds .copy, .cmds .copy__button { width: 100%; justify-content: center; }
+  }
+  .steps a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .steps li::before {
+    content: counter(step); display: grid; place-items: center; width: 28px; height: 28px;
+    border: 1px solid var(--line-strong); border-radius: 50%; font: 500 var(--t-small) / 1 var(--font-text); color: var(--ink);
+  }
+</style>

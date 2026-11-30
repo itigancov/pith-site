@@ -4,6 +4,7 @@ import site from '../content/site.json';
 import hero from '../content/hero.json';
 import footer from '../content/footer.json';
 import DesktopPanel from '../components/hero/DesktopPanel.astro';
+import Install from '../components/install/Install.astro';
 import CopyButton from '../components/ui/CopyButton';
 import { latestRelease, badgeLabel } from '../lib/release';
 
@@ -48,6 +49,7 @@ const release = await latestRelease();
         </div>
       </div>
     </section>
+    <Install />
   </main>
 
   <footer class="footer closing" id="contact" aria-labelledby="close-h">
