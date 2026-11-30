@@ -12,6 +12,7 @@ One-page static landing site for Pith (a live-Markdown note app for macOS), at h
 - `scripts/sync-kit.sh [kit-dir]` — recopy the kit's assets into `public/assets` (pruned). Run after bumping `scripts/kit-version`; CI fails when `public/assets` differs from the kit at that commit
 - `scripts/setup-github.sh` — one-time repo settings, Pages and the `main` ruleset via `gh api`; the maintainer runs it, after the first push of `main`
 - `scripts/convert-media.sh <name.gif>...` — GIF to mp4 + webm + poster PNG with ffmpeg, next to the GIF. The converted files are checked in, so build and CI need no ffmpeg; run it only when a source GIF changes
+- `npm run render-share` — `scripts/render-share.mjs`: renders `public/og.png` (1200x630, the built hero's last frame) and `public/apple-touch-icon.png` (180x180, from `public/favicon.svg`) in headless Chrome, and the PNGs are checked in. Run it when the hero visual, the Note or the app icon changes; render on a Mac (the Panel uses the system font). `Base.astro` links them (`og.png`, Twitter card, favicon) through `url()`
 - Other kit scripts (`consistency.mjs`, `check.mjs`, `shoot.mjs`, `perf.mjs`) run from `$TASTE_SKILL/scripts` against `dist-gate`: `node $TASTE_SKILL/scripts/shoot.mjs --url dist-gate/index.html --root dist-gate --w 1440 --out shots/1440.png --profile .taste-skill/chrome-check` (add `--dark`, `--reduced`). Run each in the foreground, one at a time
 
 ## Layout

@@ -11,7 +11,8 @@
     "build:gate": "SITE_BASE=/ astro build --outDir dist-gate",
     "preview": "astro preview",
     "test": "node --test --test-concurrency=1 tests/",
-    "gate": "scripts/gate.sh"
+    "gate": "scripts/gate.sh",
+    "render-share": "node scripts/render-share.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.9",
