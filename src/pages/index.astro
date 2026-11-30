@@ -4,6 +4,7 @@ import site from '../content/site.json';
 import hero from '../content/hero.json';
 import footer from '../content/footer.json';
 import DesktopPanel from '../components/hero/DesktopPanel.astro';
+import StackSearch from '../components/stack-search/StackSearch.astro';
 
 const { nav, links } = site;
 ---
@@ -37,6 +38,8 @@ const { nav, links } = site;
         </div>
       </div>
     </section>
+
+    <StackSearch />
   </main>
 
   <footer class="footer closing" id="contact" aria-labelledby="close-h">
