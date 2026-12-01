@@ -31,7 +31,9 @@ interface SlotBase {
 }
 export interface ImageSlot extends SlotBase { kind: 'image'; light: ImageFiles; dark: ImageFiles }
 export interface VideoSlot extends SlotBase { kind: 'video'; light: VideoFiles; dark: VideoFiles }
-export type Slot = ImageSlot | VideoSlot;
+/** A slot with no file yet and no stand-in picture: the page rebuilds the fragment in HTML (the slot's children). */
+export interface FragmentSlot extends SlotBase { kind: 'fragment' }
+export type Slot = ImageSlot | VideoSlot | FragmentSlot;
 
 const slots: Record<string, Slot> = {
   'stack-paging': {
@@ -48,6 +50,13 @@ const slots: Record<string, Slot> = {
     light: { mp4: demoLightMp4, webm: demoLightWebm, poster: demoLightPoster, width: 760, height: 650 },
     dark: { mp4: demoDarkMp4, webm: demoDarkWebm, poster: demoDarkPoster, width: 760, height: 650 },
   },
+  // Details: no README picture exists, so each is an HTML rebuild with the app's tokens. When the final
+  // PNG lands, make the entry an `image` slot (light, dark) and delete the rebuild from the page.
+  'details-trash': { kind: 'fragment', final: 'details-trash-undo-{light,dark}.png', standIn: 'HTML rebuild' },
+  'details-login': { kind: 'fragment', final: 'details-open-at-login-{light,dark}.png', standIn: 'HTML rebuild' },
+  'details-text-size': { kind: 'fragment', final: 'details-text-size-{light,dark}.png', standIn: 'HTML rebuild' },
+  'details-appearance': { kind: 'fragment', final: 'details-appearance-{light,dark}.png', standIn: 'HTML rebuild' },
+  'details-shortcuts': { kind: 'fragment', final: 'details-shortcuts-{light,dark}.png', standIn: 'HTML rebuild' },
 };
 
 /** A slot with its alt text. Throws (the build fails) for an unknown slot or a missing or empty alt. */
