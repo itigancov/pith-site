@@ -9,9 +9,9 @@ import trashNote from '../../content/notes/trash.md?raw';
 import { noteLines } from '../../lib/note';
 import KeyCap from '../ui/KeyCap.astro';
 import Media from '../ui/Media.astro';
+import Panel from '../ui/Panel.astro';
 
 const { trash, login, size, appearance, shortcuts } = copy;
-const lines = noteLines(trashNote);
 const preview = noteLines(appearance.preview)[0];
 const openPith = shortcuts.rows[0];
 ---
@@ -34,15 +34,15 @@ const openPith = shortcuts.rows[0];
             ))}
           </ul>
           <Media slot="details-trash" fit="fill">
-            <div class="d-panel" aria-hidden="true">
-              {lines.map((l) => (
+            <Panel class="d-panel">
+              {noteLines(trashNote).map((l) => (
                 <div class:list={['ln', l.kind]}>{l.marker && <span class="mk" data-mk={l.marker}></span>}{l.text}</div>
               ))}
-              <div class="d-toast">
+              <div slot="foot" class="d-toast">
                 <span>{trash.toast}</span>
                 <span class="d-toast__undo"><span>{trash.undo}</span><span class="d-toast__key">{trash.undoKey}</span></span>
               </div>
-            </div>
+            </Panel>
           </Media>
         </article>
 
@@ -143,7 +143,7 @@ const openPith = shortcuts.rows[0];
 <style>
   /* a fragment sits on the neutral wallpaper, centred, in the card's last box */
   .details :global(.media--fragment) {
-    display: grid; place-items: center; padding: var(--s-6) var(--s-5);
+    display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: var(--s-6) var(--s-5);
     background: var(--pith-wallpaper); min-height: 280px; margin-top: var(--s-6);
   }
   .details :global(.media--fragment) > * { min-width: 0; }
@@ -151,6 +151,9 @@ const openPith = shortcuts.rows[0];
   .details .card > h3 { font-size: var(--t-h3); line-height: 1.2; }
   /* the fragment takes what the card leaves; on a phone the cards and groups grow with their content */
   .details .card > :global(.media--fragment) { flex: 1 1 auto; height: auto; }
+  /* a phone: the section is two screens and its content keeps its own height, so the gap to the next
+     section is what the content leaves, like Stack and Search's */
+  @media (max-width: 639px) { .details > .wrap { align-self: start; } }
   /* below 1280 a section grows with its content (system.css): the cards keep their own height, never collapse */
   @media (max-width: 1279px) {
     .details .wrap > .fill { flex: 1 0 auto; min-height: auto; }
@@ -162,12 +165,8 @@ const openPith = shortcuts.rows[0];
   .d-keys__label { color: var(--ink); }
 
   /* the Panel with its toast: Trash */
-  .d-panel {
-    position: relative; width: min(440px, 100%); min-height: 200px; padding: 22px 22px 60px;
-    border-radius: var(--pith-r-panel); background: var(--pith-panel-bg); color: var(--pith-text);
-    font: 400 var(--pith-size) / var(--pith-leading) var(--pith-font);
-    box-shadow: var(--pith-panel-shadow);
-  }
+  .d-panel { --panel-w: 440px; --panel-h: 220px; }
+  /* the Note's lines are divs here (the checker reads a paragraph in two boxes as text three boxes deep) */
   .ln { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
   .ln.heading { font-weight: 700; }
   .ln.list { padding-left: 16px; text-indent: -16px; }
@@ -181,7 +180,7 @@ const openPith = shortcuts.rows[0];
   }
   .d-toast__undo {
     display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 13px;
-    background: rgba(255, 255, 255, .10); color: var(--pith-toast-action); font-weight: 600;
+    background: var(--pith-toast-button); color: var(--pith-toast-action); font-weight: 600;
   }
   .d-toast__key { font-weight: 400; color: var(--pith-toast-ink); opacity: .6; }
   /* the toast rises again when the card is hovered: 200ms, ease-out, a replay of what the app does */

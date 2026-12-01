@@ -75,6 +75,7 @@
   --pith-toast-bg: rgba(32, 32, 34, .94);
   --pith-toast-ink: rgba(255, 255, 255, .92);
   --pith-toast-action: #8da2f5;
+  --pith-toast-button: rgba(255, 255, 255, .10);
   --pith-toast-shadow: 0 6px 18px rgba(0, 0, 0, .18);
 
   /* Settings (the fragments of Details): group, row line, switch, segmented control */
@@ -140,6 +141,7 @@
     --pith-toast-bg: rgba(60, 60, 64, .94);
     --pith-toast-ink: rgba(255, 255, 255, .92);
     --pith-toast-action: #8da2f5;
+    --pith-toast-button: rgba(255, 255, 255, .10);
     --pith-toast-shadow: 0 0 0 .5px rgba(255, 255, 255, .12), 0 6px 18px rgba(0, 0, 0, .35);
 
     --pith-group-bg: #2c2c2e;

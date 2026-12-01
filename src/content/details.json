@@ -79,7 +79,7 @@
   },
   "settings": {
     "id": "settings",
-    "h2": "Set once, in Settings",
+    "h2": "Settings for your Notes",
     "lead": "Login, text size and appearance. Three rows you set on the first day and leave."
   },
   "login": {
