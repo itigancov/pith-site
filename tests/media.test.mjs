@@ -102,7 +102,9 @@ test('light and dark: the page shows the variant of the visitor\'s scheme and hi
 
 test('every medium slot is named in a comment with its final file in pith/site-media', () => {
   const comments = [...site.html.matchAll(/<!--([\s\S]*?)-->/g)].map((m) => m[1]).filter((c) => /pith\/site-media/.test(c));
-  const slots = pictures().length + videos().length / 2; // a video slot is a light and a dark <video>
+  // a video slot is a light and a dark <video>; a fragment slot (an HTML rebuild until its file lands) is a named image
+  const fragments = [...below.matchAll(/<div\b[^>]*role="img"[^>]*>/g)].length;
+  const slots = pictures().length + videos().length / 2 + fragments;
   assert.equal(comments.length, slots);
   for (const c of comments) assert.match(c, /pith\/site-media:\s*\S+\.(png|jpg|mp4)/);
 });

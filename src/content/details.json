@@ -1,0 +1,142 @@
+{
+  "id": "details",
+  "h2": "Small features for every day",
+  "lead": "A Trash you can undo and Shortcuts you can change. The parts that make a Panel something you keep.",
+  "trash": {
+    "h3": "Trash, with undo",
+    "text": "A Note you do not need goes to Trash. The toast offers Undo for a few seconds; after that, Restore it or Delete it permanently from Trash.",
+    "keys": [
+      {
+        "combos": [
+          [
+            "⌘",
+            "⌫"
+          ]
+        ],
+        "label": "Move to Trash"
+      }
+    ],
+    "toast": "Note moved to Trash",
+    "undo": "Undo",
+    "undoKey": "⌘Z"
+  },
+  "shortcuts": {
+    "h3": "Seven Shortcuts, yours to change",
+    "text": "The Hotkey and six Panel Shortcuts can be reassigned in Settings. Formatting and text size keys stay as they are.",
+    "rows": [
+      {
+        "name": "Open Pith",
+        "keys": [
+          "⌥",
+          "Space"
+        ]
+      },
+      {
+        "name": "New Note",
+        "keys": [
+          "⌘",
+          "N"
+        ]
+      },
+      {
+        "name": "Latest Note",
+        "keys": [
+          "⌘",
+          "1"
+        ]
+      },
+      {
+        "name": "Search",
+        "keys": [
+          "⌘",
+          "F"
+        ]
+      },
+      {
+        "name": "Previous Note",
+        "keys": [
+          "⇧",
+          "⌘",
+          "["
+        ]
+      },
+      {
+        "name": "Next Note",
+        "keys": [
+          "⇧",
+          "⌘",
+          "]"
+        ]
+      },
+      {
+        "name": "Move to Trash",
+        "keys": [
+          "⌘",
+          "⌫"
+        ]
+      }
+    ]
+  },
+  "settings": {
+    "id": "settings",
+    "h2": "Set once, in Settings",
+    "lead": "Login, text size and appearance. Three rows you set on the first day and leave."
+  },
+  "login": {
+    "h3": "Open at login",
+    "text": "So the Hotkey works right after you sign in. One switch in Settings.",
+    "row": "Open at login",
+    "sub": "Keeps the Hotkey working after a restart"
+  },
+  "size": {
+    "h3": "Text size, 10 to 48 pt",
+    "text": "Set it in Settings, or in the Panel: ⌘+ larger, ⌘− smaller, ⌘0 back to 14. The size shows in a pill.",
+    "keys": [
+      {
+        "combos": [
+          [
+            "⌘",
+            "+"
+          ]
+        ]
+      },
+      {
+        "combos": [
+          [
+            "⌘",
+            "−"
+          ]
+        ]
+      },
+      {
+        "combos": [
+          [
+            "⌘",
+            "0"
+          ]
+        ]
+      }
+    ],
+    "row": "Text size",
+    "sample": "Aa",
+    "sizes": [
+      "10",
+      "14",
+      "48"
+    ],
+    "unit": "pt",
+    "current": "14"
+  },
+  "appearance": {
+    "h3": "Appearance",
+    "text": "System, Light or Dark. The default follows macOS.",
+    "row": "Appearance",
+    "options": [
+      "System",
+      "Light",
+      "Dark"
+    ],
+    "selected": "System",
+    "preview": "# Release notes draft"
+  }
+}
