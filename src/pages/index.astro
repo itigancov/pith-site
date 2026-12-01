@@ -4,6 +4,7 @@ import site from '../content/site.json';
 import hero from '../content/hero.json';
 import footer from '../content/footer.json';
 import DesktopPanel from '../components/hero/DesktopPanel.astro';
+import LiveMarkdown from '../components/live-markdown/LiveMarkdown.astro';
 import StackSearch from '../components/stack-search/StackSearch.astro';
 import Details from '../components/details/Details.astro';
 import Install from '../components/install/Install.astro';
@@ -52,6 +53,7 @@ const release = await latestRelease();
       </div>
     </section>
 
+    <LiveMarkdown />
     <StackSearch />
     <Details />
     <Install />

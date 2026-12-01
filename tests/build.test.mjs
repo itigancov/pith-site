@@ -66,11 +66,16 @@ test('SITE_BASE=/ build: the same page served from the root, for the gate', () =
   assert.ok(existsSync(join(root.out, 'assets', 'system.css')));
 });
 
-test('no client JS of its own beyond the copy button island: other scripts are the taste kit', () => {
+test('no client JS of its own beyond the copy button island and small inline lines: other scripts are the taste kit', () => {
   const srcs = [...deploy.html.matchAll(/<script[^>]*\bsrc="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(srcs.filter((s) => !s.includes('/assets/')), []);
   const islands = [...deploy.html.matchAll(/<astro-island\b[^>]*component-url="([^"]*)"/g)].map((m) => m[1]);
   assert.ok(islands.every((u) => /CopyButton/.test(u)), islands.join(' '));
+  // inline: the kit's head line and the live-Markdown trigger (it sets one attribute; CSS types the Note),
+  // besides Astro's loader for the island
+  const inline = [...deploy.html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1])
+    .filter((s) => !/self\.Astro|astro-island/.test(s));
+  assert.ok(inline.every((s) => s.length < 1500), `inline scripts: ${inline.map((s) => s.length).join(', ')} characters`);
 });
 
 test('the main action is a link that lands', () => {

@@ -102,8 +102,10 @@ test('light and dark: the page shows the variant of the visitor\'s scheme and hi
 
 test('every medium slot is named in a comment with its final file in pith/site-media', () => {
   const comments = [...site.html.matchAll(/<!--([\s\S]*?)-->/g)].map((m) => m[1]).filter((c) => /pith\/site-media/.test(c));
-  // a video slot is a light and a dark <video>; a fragment slot (an HTML rebuild until its file lands) is a named image
-  const fragments = [...below.matchAll(/<div\b[^>]*role="img"[^>]*>/g)].length;
+  // a video slot is a light and a dark <video>; a fragment slot (an HTML rebuild until its file lands) is a named image.
+  // The live-Markdown Panel is a named image too, but it is the page's moment in HTML, no stand-in for a file.
+  const moment = JSON.parse(readFileSync(new URL('../src/content/live-markdown.json', import.meta.url), 'utf8')).visualLabel;
+  const fragments = [...below.matchAll(/<div\b[^>]*role="img"[^>]*>/g)].filter((m) => attr(m[0], 'aria-label') !== moment).length;
   const slots = pictures().length + videos().length / 2 + fragments;
   assert.equal(comments.length, slots);
   for (const c of comments) assert.match(c, /pith\/site-media:\s*\S+\.(png|jpg|mp4)/);
