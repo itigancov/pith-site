@@ -1,5 +1,4 @@
 [
   {"check":"moment-none","target":"(the page)","reason":"the page's one dealt moment is the spec's live-Markdown typing in section#live-markdown (a Note typed into the Panel, once on view, replay on hover or focus); no kit moment types a Note, so the kit's loader cannot mount it"},
-  {"check":"no-visual","target":"section#install","reason":"install is commands to copy and steps to follow, as the spec lists; like pricing and order sections it has no picture"},
-  {"check":"section-gaps","target":"section#stack-search / section#install","reason":"the gap is the empty lower part of the Search screen of ticket 07; the final pass (ticket 11) rebalances it"}
+  {"check":"no-visual","target":"section#install","reason":"install is commands to copy and steps to follow, as the spec lists; like pricing and order sections it has no picture"}
 ]

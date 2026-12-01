@@ -59,6 +59,10 @@ const { brew, zip } = install;
   /* two cards side by side under 1280 leave a command too little room beside "Copy": the button keeps
      its icon only (its name says what it copies, the tick says it is done), so the command wraps beside
      it and the section stays one screen on an upright tablet */
+  /* an upright tablet: the two cards run to the section's foot, so its screen is not half empty */
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .install-grid { flex: 1 0 auto; }
+  }
   @media (min-width: 640px) and (max-width: 1279px) {
     .cmds .install__cmd { flex-wrap: nowrap; }
     .cmds .copy__button { width: 44px; padding-inline: 0; justify-content: center; }

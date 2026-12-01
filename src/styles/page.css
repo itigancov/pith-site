@@ -58,3 +58,10 @@
   .copy__icon-done, [data-copied] .copy__icon-idle { transform: none; }
   .copy__word--done, [data-copied] .copy__word--idle { filter: none; }
 }
+
+/* The close's large button on an upright tablet: the kit sets it half the .wrap, under 360px at 768,
+   too narrow to read as the one large size and too tall to be the page's other one; there it takes the
+   page's one button height and label, still half the .wrap. */
+@media (min-width: 640px) and (max-width: 1023px) {
+  footer .closing__cta.close--type > .btn--xl { height: var(--btn-h); font: 500 var(--t-body) / 1 var(--font-text); letter-spacing: 0; }
+}
