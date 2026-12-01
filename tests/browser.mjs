@@ -98,6 +98,16 @@ export async function launch() {
         if (exceptionDetails) throw new Error(exceptionDetails.exception?.description ?? exceptionDetails.text);
         return result.value;
       },
+      /** Move the mouse to a point of the viewport (hover). */
+      async move(x, y) {
+        await S('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, pointerType: 'mouse' });
+      },
+      /** Press and release a key, e.g. 'Tab'. */
+      async press(key) {
+        const code = { Tab: 9, Enter: 13, Escape: 27 }[key];
+        for (const type of ['rawKeyDown', 'keyUp'])
+          await S('Input.dispatchKeyEvent', { type, key, code: key, windowsVirtualKeyCode: code, nativeVirtualKeyCode: code });
+      },
       /** A PNG (base64) of a region of the viewport. */
       async shot({ x, y, width: w, height: h }) {
         const { data } = await S('Page.captureScreenshot', { format: 'png', clip: { x, y, width: w, height: h, scale: 1 } });

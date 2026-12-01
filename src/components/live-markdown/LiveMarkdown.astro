@@ -1,0 +1,102 @@
+---
+// Live Markdown: the page's dealt moment. A Note is typed into the Panel key by key and Pith styles it as
+// it goes: the `#` of a heading dims at once and its words come bold, `**Friday` stays plain until the
+// closing `**`, a `-` turns into a list Marker with its space and Enter continues the list. The words are
+// in src/content/live-markdown.json, the Note in src/content/notes/live-markdown.md.
+//
+// Motion: CSS animations on NoteLine's typed keys (`[data-key]`, `--t`, `--d`, `[data-plain]`, `--s`),
+// run while the Panel carries `data-typing`; the script below only sets it. The Panel empties ("armed")
+// just before it comes on screen and types once when most of it shows; a mouse over it or the keyboard's
+// focus (it is a stop in the Tab order) types it again once it has finished. About 4.5 s. No script, no
+// IntersectionObserver callback, reduced motion, print and the kit's data-motion="off" show the finished
+// Note at rest: the default state is the last frame. The Panel is a picture named by `visualLabel`; the
+// class `ui` is the kit's mark for a drawn window (its checks read the Note's lines as the window's own).
+import copy from '../../content/live-markdown.json';
+import note from '../../content/notes/live-markdown.md?raw';
+import { noteLines } from '../../lib/note';
+import { typeNote } from '../../lib/typing';
+import Panel from '../ui/Panel.astro';
+import NoteLine from '../ui/NoteLine.astro';
+
+const lines = noteLines(note);
+const typed = typeNote(note);
+const last = lines.findLastIndex((l) => l.kind !== 'blank');
+---
+<section class="section live-md" id={copy.id} aria-labelledby="live-markdown-h">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="live-markdown-h">{copy.h2}</h2>
+      <p>{copy.lead}</p>
+    </div>
+    <div class="grid live-md__grid">
+      <div class="span-6 live-md__visual">
+        <Panel class="live-md__panel ui" label={copy.visualLabel} tabindex="0" stack={{ count: 5, current: 4 }} style={`--end: ${typed.end}ms`}>
+          {lines.map((line, i) => <NoteLine line={line} index={i} caret={i === last} typing={typed.lines[i]} />)}
+        </Panel>
+      </div>
+      <ul class="span-6 start-7 live-md__rows" role="list">
+        {copy.rows.map((row) => <li><code class="live-md__mk">{row.marker}</code><span>{row.text}</span></li>)}
+      </ul>
+    </div>
+  </div>
+  <script is:inline>
+    (() => {
+      const panel = document.currentScript.closest('section').querySelector('[data-panel]');
+      if (!panel || !('IntersectionObserver' in window)) return;
+      const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'off';
+      const typing = () => panel.getAnimations({ subtree: true }).some((a) => a.playState === 'running');
+      const observers = [];
+      const play = () => {
+        if (still() || typing()) return;
+        observers.forEach((o) => o.disconnect());
+        panel.removeAttribute('data-typing');
+        void panel.offsetWidth; // the animations start again from the empty Note
+        panel.dataset.typing = 'play';
+      };
+      const watch = (fn, options) => { const o = new IntersectionObserver(([e]) => e.isIntersecting && fn(), options); o.observe(panel); observers.push(o); };
+      watch(() => { if (!panel.dataset.typing && !still()) panel.dataset.typing = 'armed'; }, { rootMargin: '0px 0px 40% 0px' });
+      watch(play, { threshold: 0.6 });
+      panel.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') play(); });
+      panel.addEventListener('focus', play);
+    })();
+  </script>
+</section>
+
+<style>
+  .live-md__grid { align-items: start; }
+  .live-md__visual { display: flex; }
+  /* the Panel at Pith's 18 pt text size (Settings, ⌘+) and the app's default height, as wide as its column:
+     the Note is the subject here */
+  .live-md__panel { --pith-size: 18px; --pith-leading: 27px; --pith-size-mono: 17px; --panel-w: 100%; }
+  .live-md__panel:focus-visible { outline-offset: 4px; }
+  .live-md__rows { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-5); }
+  .live-md__rows li { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: baseline; gap: var(--s-4); color: var(--ink); }
+  /* the Marker as the Panel draws it: mono and dimmed, on the column's left line */
+  .live-md__mk { padding: 0; background: none; color: var(--muted); font: 500 var(--t-body) / 1.5 var(--font-mono); }
+  /* the section stays one screen on a short one (1024 x 768) */
+  @media (min-width: 640px) and (max-height: 800px) { .live-md__panel { --panel-h: 400px; } }
+  @media (max-width: 639px) {
+    /* one screen: the Note's four lines and the Stack dots, no more */
+    .live-md__panel { --panel-h: 240px; }
+    .live-md__rows { gap: var(--s-4); }
+  }
+
+  /* typing: each key hidden until --t, its caret shown for --d from --t, plain looks until --s; the Panel's
+     own caret comes with the last key. "armed" holds the first frame: the empty Note, the caret at its start */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="off"]) .live-md__panel[data-typing] :global([data-key]) { animation: lm-key var(--t) linear; }
+    :root:not([data-motion="off"]) .live-md__panel[data-typing] :global([data-key])::after { animation: lm-caret var(--d) linear var(--t); }
+    :root:not([data-motion="off"]) .live-md__panel[data-typing] :global(:is([data-mk][data-plain], [data-plain] [data-mk])) {
+      animation: lm-key var(--t) linear, lm-plain-marker var(--s) linear;
+    }
+    :root:not([data-motion="off"]) .live-md__panel[data-typing] :global([data-span][data-plain]) { animation: lm-plain-span var(--s) linear; }
+    :root:not([data-motion="off"]) .live-md__panel[data-typing] :global([data-caret]) { animation: lm-key var(--end) linear; }
+    .live-md__panel[data-typing="armed"] :global(*),
+    .live-md__panel[data-typing="armed"] :global(*)::after { animation-play-state: paused !important; }
+  }
+  @keyframes lm-key { from, to { visibility: hidden; } }
+  @keyframes lm-caret { from, to { opacity: 1; } }
+  /* as Pith draws a Marker it does not read as one yet: text, in the text's face and colour */
+  @keyframes lm-plain-marker { from, to { font-family: var(--pith-font); font-size: var(--pith-size); color: var(--pith-text); } }
+  @keyframes lm-plain-span { from, to { font-weight: 400; font-style: normal; background-color: transparent; } }
+</style>

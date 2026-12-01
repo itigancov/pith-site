@@ -6,9 +6,17 @@
 // `code` on their plates, [link](url) in the link colour.
 // Markers are drawn from an attribute: the kit's system.js outlines literal [bracket] text as a placeholder.
 //
-// Hooks for motion (ticket 06 types into these): the line is `[data-kind="<kind>"]` with `data-line` (its
-// index), a Span `[data-span="<kind>"]`, a Marker `[data-mk]`, the caret `[data-caret]`.
+// Hooks for motion: the line is `[data-kind="<kind>"]` with `data-line` (its index), a Span
+// `[data-span="<kind>"]`, a Marker `[data-mk]`, the caret `[data-caret]`.
+//
+// Typed (`typing`, from lib/typing.ts): the same line split into keys, one element per character of its
+// Markdown, `[data-key]` with `--t` (when it is typed) and `--d` (how long the caret rests after it); an
+// empty key at the line's start holds the caret after Enter. Each key draws a caret after itself (its
+// ::after, hidden): the caller's CSS shows it for `--d` from `--t` and hides the key until `--t`.
+// `[data-plain]` with `--s` marks what Pith shows as plain text until `--s`: a list or quote Marker until
+// its space, a Span until its closing Marker. A heading is one from its first `#`. At rest it is the line.
 import { spans, type NoteLine as Line } from '../../lib/note';
+import type { TypedLine } from '../../lib/typing';
 
 interface Props {
   line: Line;
@@ -16,13 +24,42 @@ interface Props {
   index?: number;
   /** the caret after the line's text */
   caret?: boolean;
+  /** the line's keys, timed, to type it */
+  typing?: TypedLine;
 }
-const { line, index, caret = false } = Astro.props;
+const { line, index, caret = false, typing } = Astro.props;
 const marker = line.marker.trimEnd();
 // a wrapped task or list line starts under its text: the Marker's width in mono characters
 const hang = ['task', 'done', 'list'].includes(line.kind) ? `--hang: ${line.marker.length}` : undefined;
+
+// typed: one key per character of [from, from + text.length) of the line's Markdown; a Marker's key is drawn
+// from its attribute
+interface TypedKey { ch: string; mk: boolean; plain?: ''; style: string }
+const time = (i: number) => `--t: ${typing!.keys[i].t}ms; --d: ${typing!.keys[i].d}ms`;
+const keys = (text: string, from: number, mk = false, plain?: number): TypedKey[] => [...text].map((ch, i) => ({
+  ch, mk, plain: plain === undefined ? undefined : '', style: time(from + i) + (plain === undefined ? '' : `; --s: ${plain}ms`),
+}));
+let offset = line.marker.length;
+const typed = typing && {
+  start: `--t: ${typing.start.t}ms; --d: ${typing.start.d}ms`,
+  // a list or quote Marker is plain until its last character (the space); a heading's is a Marker at once
+  marker: [...keys(marker, 0, true, line.kind === 'heading' ? undefined : typing.keys[line.marker.length - 1]?.t),
+    ...keys(line.marker.slice(marker.length), marker.length)],
+  // a Span is plain until its closing Marker is typed
+  spans: spans(line.text).map((s) => {
+    const from = offset;
+    offset += s.open.length + s.text.length + s.close.length;
+    return { kind: s.kind, plain: `--s: ${typing.keys[offset - 1].t}ms`, open: keys(s.open, from, true),
+      text: keys(s.text, from + s.open.length), close: keys(s.close, from + s.open.length + s.text.length, true) };
+  }),
+};
 ---
-<p class="note-line" data-kind={line.kind} data-line={index} style={hang}>{marker && <span class="note-mk" data-mk={marker}></span>}{marker && line.marker.slice(marker.length)}{spans(line.text).map((s) => s.kind === 'text' ? s.text : <span class="note-span" data-span={s.kind}><span class="note-mk" data-mk={s.open}></span><span class="note-span__text">{s.text}</span><span class="note-mk" data-mk={s.close}></span></span>)}{caret && <span class="note-caret" data-caret></span>}</p>
+{typed
+  ? (() => {
+    const key = (k: TypedKey) => k.mk ? <span class="note-mk note-key" data-mk={k.ch} data-key data-plain={k.plain} style={k.style}></span> : <span class="note-key" data-key style={k.style}>{k.ch}</span>;
+    return <p class="note-line" data-kind={line.kind} data-line={index} style={hang}><span class="note-key" data-key style={typed.start}></span>{typed.marker.map(key)}{typed.spans.map((s) => s.kind === 'text' ? s.text.map(key) : <span class="note-span" data-span={s.kind} data-plain style={s.plain}>{s.open.map(key)}<span class="note-span__text">{s.text.map(key)}</span>{s.close.map(key)}</span>)}{caret && <span class="note-caret" data-caret></span>}</p>;
+  })()
+  : <p class="note-line" data-kind={line.kind} data-line={index} style={hang}>{marker && <span class="note-mk" data-mk={marker}></span>}{marker && line.marker.slice(marker.length)}{spans(line.text).map((s) => s.kind === 'text' ? s.text : <span class="note-span" data-span={s.kind}><span class="note-mk" data-mk={s.open}></span><span class="note-span__text">{s.text}</span><span class="note-mk" data-mk={s.close}></span></span>)}{caret && <span class="note-caret" data-caret></span>}</p>}
 
 <style>
   .note-line { margin: 0; min-height: var(--pith-leading); white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -49,8 +86,16 @@ const hang = ['task', 'done', 'list'].includes(line.kind) ? `--hang: ${line.mark
     font: normal 400 var(--pith-size-mono) / var(--pith-leading) var(--pith-font-mono);
     color: var(--pith-secondary);
   }
+  /* the caret follows the text size, as the app's does: 17px tall, 3px under the baseline at 14px */
+  .note-line { --caret: calc(var(--pith-size) * 17 / 14); }
   .note-caret {
-    display: inline-block; width: 2px; height: 17px; margin: 0 -1px 0 1px; border-radius: var(--pith-r-caret);
-    background: var(--pith-accent); vertical-align: -3px; text-indent: 0;
+    display: inline-block; width: 2px; height: var(--caret); margin: 0 -1px 0 1px; border-radius: var(--pith-r-caret);
+    background: var(--pith-accent); vertical-align: calc(var(--pith-size) * -3 / 14); text-indent: 0;
+  }
+  /* a typed key's caret: the caret above, after the key, out of the flow; shown only while typing */
+  .note-key { position: relative; }
+  .note-key::after {
+    content: ""; position: absolute; left: calc(100% + 1px); top: 50%; width: 2px; height: var(--caret); margin-top: calc(var(--caret) / -2);
+    border-radius: var(--pith-r-caret); background: var(--pith-accent); opacity: 0; pointer-events: none;
   }
 </style>
