@@ -1,0 +1,241 @@
+---
+// Details: two one-screen sections, so a phone holds each in two screens at most. First: Trash with its
+// undo toast, and the seven reassignable Shortcuts. Second (Settings): Open at login, text size, appearance. Each card holds a fragment of the app. There is no
+// screenshot for any of them yet, so each is a `fragment` slot (src/lib/media.ts) filled with an HTML
+// rebuild in the app's tokens (--pith-*); when the final PNG lands the slot becomes an image slot and
+// the rebuild goes. The words are in src/content/details.json, the Trash Note in notes/trash.md.
+import copy from '../../content/details.json';
+import trashNote from '../../content/notes/trash.md?raw';
+import { noteLines } from '../../lib/note';
+import KeyCap from '../ui/KeyCap.astro';
+import Media from '../ui/Media.astro';
+import Panel from '../ui/Panel.astro';
+
+const { trash, login, size, appearance, shortcuts } = copy;
+const preview = noteLines(appearance.preview)[0];
+const openPith = shortcuts.rows[0];
+---
+<section class="section details" id={copy.id} aria-labelledby="details-h" style="--hm: 2">
+  <div class="wrap">
+      <div class="section-head">
+        <h2 id="details-h">{copy.h2}</h2>
+        <p>{copy.lead}</p>
+      </div>
+      <div class="grid fill">
+        <article class="card card--row m-nolift span-7">
+          <h3>{trash.h3}</h3>
+          <p>{trash.text}</p>
+          <ul class="d-keys" role="list">
+            {trash.keys.map((r) => (
+              <li>
+                <span class="d-combo">{r.combos[0].map((k) => <KeyCap>{k}</KeyCap>)}</span>
+                <span class="d-keys__label">{r.label}</span>
+              </li>
+            ))}
+          </ul>
+          <Media slot="details-trash" fit="fill">
+            <Panel class="d-panel">
+              {noteLines(trashNote).map((l) => (
+                <div class:list={['ln', l.kind]}>{l.marker && <span class="mk" data-mk={l.marker}></span>}{l.text}</div>
+              ))}
+              <div slot="foot" class="d-toast">
+                <span>{trash.toast}</span>
+                <span class="d-toast__undo"><span>{trash.undo}</span><span class="d-toast__key">{trash.undoKey}</span></span>
+              </div>
+            </Panel>
+          </Media>
+        </article>
+
+        <article class="card card--row m-nolift span-5">
+          <h3>{shortcuts.h3}</h3>
+          <p>{shortcuts.text}</p>
+          <Media slot="details-shortcuts" fit="fill">
+            <div class="d-group d-group--list" aria-hidden="true">
+              {shortcuts.rows.map((r) => (
+                <div class="d-row" data-shortcut>
+                  <span class="d-row__name">{r.name}</span>
+                  <span class="d-combo">{r.keys.map((k) => <KeyCap>{k}</KeyCap>)}</span>
+                </div>
+              ))}
+            </div>
+          </Media>
+        </article>
+      </div>
+  </div>
+</section>
+
+<section class="section details" id={copy.settings.id} aria-labelledby="settings-h" style="--hm: 2">
+  <div class="wrap">
+      <div class="section-head">
+        <h2 id="settings-h">{copy.settings.h2}</h2>
+        <p>{copy.settings.lead}</p>
+      </div>
+      <div class="grid fill">
+        <article class="card card--row m-nolift span-4">
+          <h3>{login.h3}</h3>
+          <p>{login.text}</p>
+          <Media slot="details-login" fit="fill">
+            <div class="d-group" aria-hidden="true">
+              <div class="d-row">
+                <span class="d-row__name">{openPith.name}</span>
+                <span class="d-combo">{openPith.keys.map((k) => <KeyCap>{k}</KeyCap>)}</span>
+              </div>
+              <div class="d-row">
+                <span class="d-row__text">
+                  <span class="d-row__name">{login.row}</span>
+                  <span class="d-row__sub">{login.sub}</span>
+                </span>
+                <span class="d-switch" data-on></span>
+              </div>
+            </div>
+          </Media>
+        </article>
+
+        <article class="card card--row m-nolift span-4">
+          <h3>{size.h3}</h3>
+          <p>{size.text}</p>
+          <Media slot="details-text-size" fit="fill">
+            <div class="d-group" aria-hidden="true">
+              <div class="d-row">
+                <span class="d-row__name">{size.row}</span>
+                <span class="d-pill"><span>{size.current}</span><span>{size.unit}</span></span>
+              </div>
+              <div class="d-sizes">
+                {size.sizes.map((n) => (
+                  <span class="d-size" data-current={n === size.current ? '' : undefined}>
+                    <span class="d-size__aa" style={`font-size: ${n}px`}>{size.sample}</span>
+                    <span class="d-size__n"><span>{n}</span><span>{size.unit}</span></span>
+                  </span>
+                ))}
+              </div>
+              <div class="d-row d-row--keys">
+                {size.keys.map((r) => <span class="d-combo">{r.combos[0].map((k) => <KeyCap>{k}</KeyCap>)}</span>)}
+              </div>
+            </div>
+          </Media>
+        </article>
+
+        <article class="card card--row m-nolift span-4">
+          <h3>{appearance.h3}</h3>
+          <p>{appearance.text}</p>
+          <Media slot="details-appearance" fit="fill">
+            <div class="d-group" aria-hidden="true">
+              <div class="d-row d-row--wrap">
+                <span class="d-row__name">{appearance.row}</span>
+                <span class="d-segment">
+                  {appearance.options.map((o) => (
+                    <span class="d-segment__opt" data-on={o === appearance.selected ? '' : undefined}>{o}</span>
+                  ))}
+                </span>
+              </div>
+              <div class="d-looks">
+                {['light', 'dark'].map((look) => (
+                  <div class={`d-look d-look--${look}`}><span class="mk" data-mk={preview.marker}></span>{preview.text}</div>
+                ))}
+              </div>
+            </div>
+          </Media>
+        </article>
+      </div>
+  </div>
+</section>
+
+<style>
+  /* a fragment sits on the neutral wallpaper, centred, in the card's last box */
+  .details :global(.media--fragment) {
+    display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: var(--s-6) var(--s-5);
+    background: var(--pith-wallpaper); min-height: 280px; margin-top: var(--s-6);
+  }
+  .details :global(.media--fragment) > * { min-width: 0; }
+  /* card titles take the page's one h3 size (the checker holds one size per level) */
+  .details .card > h3 { font-size: var(--t-h3); line-height: 1.2; }
+  /* the fragment takes what the card leaves; on a phone the cards and groups grow with their content */
+  .details .card > :global(.media--fragment) { flex: 1 1 auto; height: auto; }
+  /* a phone: the section is two screens and its content keeps its own height, so the gap to the next
+     section is what the content leaves, like Stack and Search's */
+  @media (max-width: 639px) { .details > .wrap { align-self: start; } }
+  /* below 1280 a section grows with its content (system.css): the cards keep their own height, never collapse */
+  @media (max-width: 1279px) {
+    .details .wrap > .fill { flex: 1 0 auto; min-height: auto; }
+  }
+
+  .d-keys { list-style: none; margin: var(--s-4) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-5); }
+  .d-keys li { display: flex; align-items: center; gap: var(--s-3); min-height: 32px; }
+  .d-combo { display: inline-flex; gap: 4px; flex: none; }
+  .d-keys__label { color: var(--ink); }
+
+  /* the Panel with its toast: Trash */
+  .d-panel { --panel-w: 440px; --panel-h: 220px; }
+  /* the Note's lines are divs here (the checker reads a paragraph in two boxes as text three boxes deep) */
+  .ln { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .ln.heading { font-weight: 700; }
+  .ln.list { padding-left: 16px; text-indent: -16px; }
+  .mk::before { content: attr(data-mk); }
+  .mk { font: 400 var(--pith-size-mono) / var(--pith-leading) var(--pith-font-mono); color: var(--pith-secondary); }
+  .d-toast {
+    position: absolute; left: 50%; bottom: 12px; translate: -50% 0; width: max-content; max-width: calc(100% - 24px);
+    display: flex; align-items: center; gap: 12px; height: 34px; padding: 0 6px 0 14px;
+    border-radius: var(--pith-r-toast); background: var(--pith-toast-bg); color: var(--pith-toast-ink);
+    box-shadow: var(--pith-toast-shadow); font: 400 var(--pith-size-small) / 1 var(--pith-font); white-space: nowrap;
+  }
+  .d-toast__undo {
+    display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 13px;
+    background: var(--pith-toast-button); color: var(--pith-toast-action); font-weight: 600;
+  }
+  .d-toast__key { font-weight: 400; color: var(--pith-toast-ink); opacity: .6; }
+  /* the toast rises again when the card is hovered: 200ms, ease-out, a replay of what the app does */
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .card:hover .d-toast { animation: d-toast-in 220ms var(--pith-ease-out); }
+  }
+  @keyframes d-toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  /* Settings: a group of rows */
+  .d-group {
+    width: 100%; max-width: 380px; border-radius: var(--pith-r-row); background: var(--pith-group-bg); color: var(--pith-text);
+    box-shadow: var(--pith-group-ring); font: 400 14px / 20px var(--pith-font);
+  }
+  .d-row { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); min-height: 52px; padding: 10px 16px; }
+  .d-row--keys { justify-content: flex-start; flex-wrap: wrap; gap: var(--s-3) var(--s-4); }
+  .d-row--wrap { flex-wrap: wrap; row-gap: var(--s-2); }
+  .d-row + .d-row, .d-row + .d-sizes, .d-sizes + .d-row, .d-row + .d-looks { border-top: 1px solid var(--pith-row-line); }
+  .d-group--list .d-row { min-height: 48px; }
+  .d-row__text { display: grid; gap: 2px; min-width: 0; flex: 1 1 0; }
+  .d-row__sub { font-size: 13px; line-height: 18px; color: var(--pith-secondary); }
+  .d-switch {
+    flex: none; position: relative; width: 32px; height: 18px; border-radius: 9px; background: var(--pith-segment-track);
+  }
+  .d-switch::after {
+    content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%;
+    background: var(--pith-knob); box-shadow: var(--pith-segment-shadow);
+  }
+  .d-switch[data-on] { background: var(--pith-accent); }
+  .d-switch[data-on]::after { left: 16px; }
+
+  /* text size: the pill and three samples on one baseline */
+  .d-pill {
+    display: inline-flex; gap: 4px; align-items: center; height: 26px; padding: 0 12px; border-radius: 13px;
+    background: var(--pith-toast-bg); color: var(--pith-toast-ink); font-variant-numeric: tabular-nums;
+  }
+  .d-sizes { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-4); padding: 18px 20px 14px; }
+  .d-size { display: grid; justify-items: center; align-content: end; gap: 6px; }
+  .d-size__aa { line-height: 1; color: var(--pith-text); }
+  .d-size[data-current] .d-size__aa { color: var(--pith-accent); }
+  .d-size__n { display: inline-flex; gap: 3px; font: 400 11px / 14px var(--pith-font-mono); color: var(--pith-secondary); }
+
+  /* appearance: the segmented control and a Panel in each look */
+  .d-segment { display: inline-flex; padding: 2px; border-radius: 8px; background: var(--pith-segment-track); }
+  .d-segment__opt { display: grid; place-items: center; height: 24px; padding: 0 7px; border-radius: 6px; font-size: 12px; line-height: 1; color: var(--pith-secondary); }
+  .d-segment__opt[data-on] { background: var(--pith-segment-thumb); color: var(--pith-text); box-shadow: var(--pith-segment-shadow); }
+  .d-looks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px; }
+  .d-look {
+    margin: 0; min-height: 84px; padding: 12px; border-radius: var(--pith-r-row); font-weight: 700;
+    font-size: 11px; line-height: 16px; overflow: hidden;
+    box-shadow: var(--pith-group-ring);
+  }
+  .d-look .mk { font-size: 11px; font-weight: 400; line-height: 16px; }
+  .d-look--light { background: var(--pith-light-bg); color: var(--pith-light-text); }
+  .d-look--light .mk { color: var(--pith-light-secondary); }
+  .d-look--dark { background: var(--pith-dark-bg); color: var(--pith-dark-text); }
+  .d-look--dark .mk { color: var(--pith-dark-secondary); }
+
+</style>
