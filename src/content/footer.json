@@ -7,7 +7,7 @@
     { "label": "GitHub", "href": "https://github.com/itigancov/pith" },
     { "label": "Changelog", "href": "https://github.com/itigancov/pith/blob/main/CHANGELOG.md" },
     { "label": "Releases", "href": "https://github.com/itigancov/pith/releases" },
-    { "label": "Licence", "href": "https://github.com/itigancov/pith/blob/main/LICENSE" }
+    { "label": "MIT licence", "href": "https://github.com/itigancov/pith/blob/main/LICENSE" }
   ],
   "legal": "© 2026 Pith"
 }

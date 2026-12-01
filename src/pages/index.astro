@@ -6,6 +6,7 @@ import footer from '../content/footer.json';
 import DesktopPanel from '../components/hero/DesktopPanel.astro';
 import StackSearch from '../components/stack-search/StackSearch.astro';
 import Details from '../components/details/Details.astro';
+import Install from '../components/install/Install.astro';
 import CopyButton from '../components/ui/CopyButton';
 import { latestRelease, badgeLabel } from '../lib/release';
 
@@ -53,6 +54,7 @@ const release = await latestRelease();
 
     <StackSearch />
     <Details />
+    <Install />
   </main>
 
   <footer class="footer closing" id="contact" aria-labelledby="close-h">

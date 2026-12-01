@@ -47,6 +47,6 @@ test('the copy control is a button with a name', () => {
 
 test('the only client JS besides the kit is the copy button island', () => {
   const islands = [...html.matchAll(/<astro-island\b[^>]*component-url="([^"]*)"/g)].map((m) => m[1]);
-  assert.equal(islands.length, 1);
-  assert.match(islands[0], /CopyButton/);
+  assert.ok(islands.length >= 1);
+  for (const i of islands) assert.match(i, /CopyButton/);
 });
