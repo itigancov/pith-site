@@ -51,8 +51,23 @@ const { brew, zip } = install;
   .cmds li { display: grid; gap: var(--s-2); min-width: 0; }
   .steps { display: grid; gap: var(--s-3); margin: 0; padding: 0; list-style: none; counter-reset: step; }
   .steps li { display: grid; grid-template-columns: 28px 1fr; gap: var(--s-3); counter-increment: step; }
-  /* a command breaks between words, never inside a flag */
+  /* a command breaks between words, never inside a flag; when it and its button do not fit one line
+     (two cards side by side on a tablet), the button drops under the command instead of over it */
   .cmds .tok { white-space: nowrap; }
+  .cmds .install__cmd { flex-wrap: wrap; }
+  .cmds .install__cmd code { flex: 1 1 auto; }
+  /* two cards side by side under 1280 leave a command too little room beside "Copy": the button keeps
+     its icon only (its name says what it copies, the tick says it is done), so the command wraps beside
+     it and the section stays one screen on an upright tablet */
+  /* an upright tablet: the two cards run to the section's foot, so its screen is not half empty */
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .install-grid { flex: 1 0 auto; }
+  }
+  @media (min-width: 640px) and (max-width: 1279px) {
+    .cmds .install__cmd { flex-wrap: nowrap; }
+    .cmds .copy__button { width: 44px; padding-inline: 0; justify-content: center; }
+    .cmds .copy__words { display: none; }
+  }
   @media (max-width: 639px) {
     .cmds .install__cmd { flex-wrap: wrap; padding: var(--s-3); }
     .cmds .install__cmd code { flex-basis: 100%; }

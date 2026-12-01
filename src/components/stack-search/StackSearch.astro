@@ -1,7 +1,10 @@
 ---
-// Stack and Search: two screens. Screen one: the Stack with ⌘N, ⇧⌘[ / ⇧⌘], ⌘1. Screen two: Search
-// with ⌘F, over its video. The media are slots (src/lib/media.ts); the words are in
-// src/content/stack-search.json.
+// Stack and Search: two screens. Screen one: the Stack with ⌘N, ⇧⌘[ / ⇧⌘], ⌘1, beside its picture.
+// Screen two: Search with ⌘F and ⌘G / ⇧⌘G, beside its video. The media are slots (src/lib/media.ts);
+// the words are in src/content/stack-search.json.
+// The app is shown whole: the Stack picture fills what the words leave (cover; the stand-in has room
+// round the Panel); the Search video is square on a desktop and keeps its own ratio below (its Panel
+// runs closer to the frame's sides, so it takes less cropping).
 import copy from '../../content/stack-search.json';
 import KeyCap from '../ui/KeyCap.astro';
 import Media from '../ui/Media.astro';
@@ -35,7 +38,7 @@ const rows = (keys: typeof copy.stack.keys) => keys;
             ))}
           </ul>
         </div>
-        <div class="span-6 start-7 ss__media">
+        <div class="span-6 start-7 ss__media ss__media--stack">
           <Media slot="stack-paging" fit="fill" sizes="(min-width: 1280px) 620px, (min-width: 1024px) 50vw, 100vw" />
         </div>
       </div>
@@ -49,15 +52,20 @@ const rows = (keys: typeof copy.stack.keys) => keys;
             {rows(copy.search.keys).map((r) => (
               <li>
                 <span class="ss__combos">
-                  {r.combos.map((combo) => <span class="ss__combo">{combo.map((k) => <KeyCap>{k}</KeyCap>)}</span>)}
+                  {r.combos.map((combo, i) => (
+                    <>
+                      {i > 0 && <span class="ss__or" aria-hidden="true">{copy.or}</span>}
+                      <span class="ss__combo">{combo.map((k) => <KeyCap>{k}</KeyCap>)}</span>
+                    </>
+                  ))}
                 </span>
                 <span class="ss__label">{r.label}</span>
               </li>
             ))}
           </ul>
         </div>
-        <div class="span-6 start-7 ss__media">
-          <Media slot="search-results" fit="fill" sizes="(min-width: 1280px) 620px, (min-width: 1024px) 50vw, 100vw" />
+        <div class="span-6 start-7 ss__media ss__media--search">
+          <Media slot="search-results" sizes="(min-width: 1280px) 620px, (min-width: 1024px) 50vw, 100vw" />
         </div>
       </div>
     </div>
@@ -67,8 +75,9 @@ const rows = (keys: typeof copy.stack.keys) => keys;
 <style>
   .ss__text { justify-content: start; align-self: start; }
   .ss__text > p { color: var(--muted); max-width: 46ch; margin: 0; }
-  .ss__keys { list-style: none; margin: var(--s-4) 0 0; padding: 0; display: grid; gap: var(--s-3); }
-  .ss__keys li { display: flex; align-items: center; gap: var(--s-4); min-height: 36px; }
+  /* the keys in one column, the labels in the next: every label starts on one line */
+  .ss__keys { list-style: none; margin: var(--s-4) 0 0; padding: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--s-3) var(--s-4); }
+  .ss__keys li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; min-height: 36px; }
   .ss__combos { display: inline-flex; align-items: center; gap: var(--s-3); flex: none; }
   .ss__combo { display: inline-flex; gap: 4px; }
   .ss__or { color: var(--muted); }
@@ -76,5 +85,31 @@ const rows = (keys: typeof copy.stack.keys) => keys;
   .ss__media { min-height: 0; }
   @media (max-width: 1023px) {
     .ss__media { margin-top: var(--s-5); }
+  }
+  /* a desktop: the Search video in a square frame, cropped at the sides into the room round its Panel,
+     so the screen's picture runs as far down as the Stack's does */
+  @media (min-width: 1024px) {
+    .ss__media--search :global(.media) { aspect-ratio: 1; }
+  }
+  /* a short desktop screen (1024 x 768): the keys sit at the foot of their screen, on the Stack
+     picture's bottom line, so the words run the screen's height beside the picture */
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    .ss__keys { margin-top: auto; }
+  }
+  /* an upright tablet: the words run in two columns (the text, its keys) and the Stack picture takes
+     what the screen leaves under them, so each screen holds its whole part */
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .ss__text { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: var(--s-4); }
+    .ss__text > h3 { grid-column: 1 / -1; }
+    .ss__keys { margin: 0; align-self: start; }
+    .group > .grid.fill:has(> .ss__media--stack) { grid-template-rows: auto minmax(0, 1fr); }
+    .ss__media--stack :global(.media--fill) { height: 100%; aspect-ratio: auto; }
+  }
+  /* a phone: the h3s say what the lead says, so it goes; the Stack picture is cropped into the room
+     around its Panel, so the first screen holds its words, keys and picture */
+  @media (max-width: 639px) {
+    .stack-search .section-head > p { display: none; }
+    .ss__keys { margin-top: 0; }
+    .ss__media--stack :global(.media--fill) { aspect-ratio: 13 / 10; }
   }
 </style>

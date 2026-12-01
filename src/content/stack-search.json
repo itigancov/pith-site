@@ -16,7 +16,8 @@
     "h3": "Search every Note",
     "text": "One field over all Notes. Matches are highlighted in each snippet, so the right row is easy to pick. Select several and move them to Trash at once.",
     "keys": [
-      { "combos": [["⌘", "F"]], "label": "Search" }
+      { "combos": [["⌘", "F"]], "label": "Search" },
+      { "combos": [["⌘", "G"], ["⇧", "⌘", "G"]], "label": "Next or previous match" }
     ]
   }
 }

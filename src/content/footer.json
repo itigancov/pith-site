@@ -9,5 +9,13 @@
     { "label": "Releases", "href": "https://github.com/itigancov/pith/releases" },
     { "label": "MIT licence", "href": "https://github.com/itigancov/pith/blob/main/LICENSE" }
   ],
+  "pageHeading": "On this page",
+  "pageLinks": [
+    { "label": "Live Markdown", "href": "#live-markdown" },
+    { "label": "Stack and Search", "href": "#stack-search" },
+    { "label": "Details", "href": "#details" },
+    { "label": "Settings", "href": "#settings" },
+    { "label": "Install", "href": "#install" }
+  ],
   "legal": "© 2026 Pith"
 }

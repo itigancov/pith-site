@@ -84,6 +84,12 @@ test('the footer links GitHub, Changelog, Releases and the MIT licence', () => {
   assert.equal(found['MIT licence'], 'https://github.com/itigancov/pith/blob/main/LICENSE');
 });
 
+test('the footer links every section of the page, and each link lands on its section', () => {
+  const ids = [...html.matchAll(/<section\b[^>]*\bid="([^"]+)"/g)].map((m) => m[1]).filter((id) => id !== 'top');
+  const anchors = links(footer).map((l) => l.href).filter((h) => h.startsWith('#') && h !== '#top').map((h) => h.slice(1));
+  assert.deepEqual(anchors, ids);
+});
+
 test('headings step one level at a time', () => {
   const levels = [...html.matchAll(/<h([1-6])\b/g)].map((m) => +m[1]);
   assert.equal(levels[0], 1);
