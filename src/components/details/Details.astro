@@ -15,7 +15,7 @@ const { trash, login, size, appearance, shortcuts } = copy;
 const preview = noteLines(appearance.preview)[0];
 const openPith = shortcuts.rows[0];
 ---
-<section class="section details" id={copy.id} aria-labelledby="details-h" style="--hm: 2">
+<section class="section details hm-2" id={copy.id} aria-labelledby="details-h">
   <div class="wrap">
       <div class="section-head">
         <h2 id="details-h">{copy.h2}</h2>
@@ -64,7 +64,7 @@ const openPith = shortcuts.rows[0];
   </div>
 </section>
 
-<section class="section details" id={copy.settings.id} aria-labelledby="settings-h" style="--hm: 2">
+<section class="section details hm-2" id={copy.settings.id} aria-labelledby="settings-h">
   <div class="wrap">
       <div class="section-head">
         <h2 id="settings-h">{copy.settings.h2}</h2>
@@ -199,7 +199,7 @@ const openPith = shortcuts.rows[0];
     box-shadow: var(--pith-toast-shadow); font: 400 var(--pith-size-small) / 1 var(--pith-font); white-space: nowrap;
   }
   .d-toast__undo {
-    display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 13px;
+    display: inline-flex; align-items: center; gap: 6px; height: var(--pith-pill-h); padding: 0 10px; border-radius: var(--pith-r-pill);
     background: var(--pith-toast-button); color: var(--pith-toast-action); font-weight: 600;
   }
   .d-toast__key { font-weight: 400; color: var(--pith-toast-ink); opacity: .6; }
@@ -212,7 +212,7 @@ const openPith = shortcuts.rows[0];
   /* Settings: a group of rows */
   .d-group {
     width: 100%; max-width: 380px; border-radius: var(--pith-r-row); background: var(--pith-group-bg); color: var(--pith-text);
-    box-shadow: var(--pith-group-ring); font: 400 14px / 20px var(--pith-font);
+    box-shadow: var(--pith-group-ring); font: 400 var(--pith-size) / var(--pith-leading-row) var(--pith-font);
   }
   .d-row { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); min-height: 52px; padding: 10px 16px; }
   .d-row--keys { justify-content: flex-start; flex-wrap: wrap; gap: var(--s-3) var(--s-4); }
@@ -220,9 +220,9 @@ const openPith = shortcuts.rows[0];
   .d-row + .d-row, .d-row + .d-sizes, .d-sizes + .d-row, .d-row + .d-looks { border-top: 1px solid var(--pith-row-line); }
   .d-group--list .d-row { min-height: 48px; }
   .d-row__text { display: grid; gap: 2px; min-width: 0; flex: 1 1 0; }
-  .d-row__sub { font-size: 13px; line-height: 18px; color: var(--pith-secondary); }
+  .d-row__sub { font-size: var(--pith-size-small); line-height: var(--pith-leading-small); color: var(--pith-secondary); }
   .d-switch {
-    flex: none; position: relative; width: 32px; height: 18px; border-radius: 9px; background: var(--pith-segment-track);
+    flex: none; position: relative; width: 32px; height: 18px; border-radius: var(--pith-r-switch); background: var(--pith-segment-track);
   }
   .d-switch::after {
     content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%;
@@ -233,26 +233,26 @@ const openPith = shortcuts.rows[0];
 
   /* text size: the pill and three samples on one baseline */
   .d-pill {
-    display: inline-flex; gap: 4px; align-items: center; height: 26px; padding: 0 12px; border-radius: 13px;
+    display: inline-flex; gap: 4px; align-items: center; height: var(--pith-pill-h); padding: 0 12px; border-radius: var(--pith-r-pill);
     background: var(--pith-toast-bg); color: var(--pith-toast-ink); font-variant-numeric: tabular-nums;
   }
   .d-sizes { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-4); padding: 18px 20px 14px; }
   .d-size { display: grid; justify-items: center; align-content: end; gap: 6px; }
   .d-size__aa { line-height: 1; color: var(--pith-text); }
   .d-size[data-current] .d-size__aa { color: var(--pith-accent); }
-  .d-size__n { display: inline-flex; gap: 3px; font: 400 11px / 14px var(--pith-font-mono); color: var(--pith-secondary); }
+  .d-size__n { display: inline-flex; gap: 3px; font: 400 var(--pith-size-tiny) / var(--pith-leading-tiny) var(--pith-font-mono); color: var(--pith-secondary); }
 
   /* appearance: the segmented control and a Panel in each look */
-  .d-segment { display: inline-flex; padding: 2px; border-radius: 8px; background: var(--pith-segment-track); }
-  .d-segment__opt { display: grid; place-items: center; height: 24px; padding: 0 7px; border-radius: 6px; font-size: 12px; line-height: 1; color: var(--pith-secondary); }
+  .d-segment { display: inline-flex; padding: 2px; border-radius: var(--pith-r-segment); background: var(--pith-segment-track); }
+  .d-segment__opt { display: grid; place-items: center; height: 24px; padding: 0 7px; border-radius: var(--pith-r-segment-opt); font-size: var(--pith-size-label); line-height: 1; color: var(--pith-secondary); }
   .d-segment__opt[data-on] { background: var(--pith-segment-thumb); color: var(--pith-text); box-shadow: var(--pith-segment-shadow); }
   .d-looks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px; }
   .d-look {
     margin: 0; min-height: 84px; padding: 12px; border-radius: var(--pith-r-row); font-weight: 700;
-    font-size: 11px; line-height: 16px; overflow: hidden;
+    font-size: var(--pith-size-tiny); line-height: var(--pith-leading-preview); overflow: hidden;
     box-shadow: var(--pith-group-ring);
   }
-  .d-look .mk { font-size: 11px; font-weight: 400; line-height: 16px; }
+  .d-look .mk { font-size: var(--pith-size-tiny); font-weight: 400; line-height: var(--pith-leading-preview); }
   .d-look--light { background: var(--pith-light-bg); color: var(--pith-light-text); }
   .d-look--light .mk { color: var(--pith-light-secondary); }
   .d-look--dark { background: var(--pith-dark-bg); color: var(--pith-dark-text); }

@@ -7,6 +7,7 @@ import '../styles/tokens.css';
 import '../styles/page.css';
 import site from '../content/site.json';
 import { url, absoluteUrl } from '../lib/url';
+import { themeColor } from '../lib/theme';
 
 interface Props {
   title?: string;
@@ -44,8 +45,8 @@ const kit =(path: string) => url(`assets/${path}`);
   <link rel="icon" type="image/svg+xml" href={url('favicon.svg')}>
   <link rel="apple-touch-icon" sizes="180x180" href={url('apple-touch-icon.png')}>
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#e7e6e2" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#161618" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content={themeColor.light} media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content={themeColor.dark} media="(prefers-color-scheme: dark)">
   <meta name="site-kind" content="software">
   <meta name="page-type" content="software">
 
@@ -59,21 +60,7 @@ const kit =(path: string) => url(`assets/${path}`);
   <link rel="stylesheet" href={kit('backgrounds/backgrounds.css')} is:inline>
   <link rel="stylesheet" href={kit('layout/layout.css')} is:inline>
   <link rel="stylesheet" href={kit('icons/icon.css')} is:inline>
-  <style is:inline>
-    :root {
-      --p-bg: #e7e6e2; --p-surface: #ffffff; --p-ink: #1d1d1f; --p-muted: #3c3c40;
-      --p-accent: #3b5bdb; --p-accent-ink: #e7e6e2; --p-action: #3b5bdb; --p-action-ink: #e7e6e2;
-      --p-inv-bg: #1d1d1f; --p-inv-surface: #29292a; --p-inv-ink: #e7e6e2; --p-inv-muted: #939291;
-      --p-inv-accent: #e7e6e2; --p-inv-accent-ink: #1d1d1f; --p-inv-action: #e7e6e2; --p-inv-action-ink: #1d1d1f;
-      --font-display: "Geist", system-ui, sans-serif;
-      --font-text: "Geist", system-ui, sans-serif;
-      --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-      --display-weight: 500;
-      --display-tracking: -0.035em;
-      --display-tracking-xl: -0.045em;
-    }
-  </style>
-  <!-- Dark (the kit has none) and the app's own --pith-* tokens: src/styles/tokens.css, after this block. -->
+  <!-- The brand block (light `--p-*`, fonts), dark and the app's own --pith-* tokens: src/styles/tokens.css, loaded after the kit. -->
   <script is:inline>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
   <script is:inline src={kit('backgrounds/backgrounds.js')}></script>
 </head>

@@ -5,7 +5,7 @@
   "linksHeading": "Project",
   "links": [
     { "label": "GitHub", "href": "https://github.com/itigancov/pith" },
-    { "label": "Changelog", "href": "https://github.com/itigancov/pith/blob/main/CHANGELOG.md" },
+    { "label": "Changelog", "release": "changelogUrl" },
     { "label": "Releases", "href": "https://github.com/itigancov/pith/releases" },
     { "label": "MIT licence", "href": "https://github.com/itigancov/pith/blob/main/LICENSE" }
   ],

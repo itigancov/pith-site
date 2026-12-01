@@ -7,9 +7,5 @@
   },
   "share": {
     "imageAlt": "The Pith Panel open over another window on a Mac, showing a Markdown note, with the ⌥ and Space keys lit under it"
-  },
-  "links": {
-    "download": "https://github.com/itigancov/pith/releases/latest",
-    "repo": "https://github.com/itigancov/pith"
   }
 }

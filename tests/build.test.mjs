@@ -79,7 +79,7 @@ test('no client JS of its own beyond the copy button island and small inline lin
 });
 
 test('the main action is a link that lands', () => {
-  assert.match(deploy.html, /<a[^>]*href="https:\/\/github\.com\/itigancov\/pith\/releases\/latest"[^>]*>\s*Download for Mac/);
+  assert.match(deploy.html, /<a[^>]*href="https:\/\/github\.com\/itigancov\/pith\/releases\/tag\/v0\.2\.0"[^>]*>\s*Download for Mac/);
 });
 
 test('Tailwind does not collide with the kit: no unprefixed utility named like a kit class', () => {
