@@ -4,7 +4,8 @@
 // src/content/media.json and a slot without it fails the build.
 //   <Media slot="stack-paging" />                 below the first screen: lazy
 //   <Media slot="..." eager />                    in the first screen: eager, high priority
-//   <Media slot="details-trash">…</Media>        a `fragment` slot (no file yet): the children are an HTML rebuild, named by the alt
+//   <Media slot="details-trash">…</Media>        a `fragment` slot (no file yet): the children are an HTML rebuild, named by the alt;
+//                                                 it carries the kit's `ui` class (a drawn mock: its rows are the app's layout, not the page's)
 //   <Media slot="..." fit="fill" />               fill the height of its parent (cover), else natural ratio
 //   <Media slot="..." sizes="(min-width: 1024px) 620px, 100vw" />   the width it is shown at
 import { getSlot } from '../../lib/media';
@@ -27,7 +28,7 @@ const note = `<!-- pith/site-media: ${slot.final} (stand-in: ${slot.standIn}) --
   ? <MediaImage slot={slot} eager={eager} fit={fit} sizes={sizes} class={className} />
   : slot.kind === 'video'
     ? <MediaVideo slot={slot} eager={eager} fit={fit} class={className} />
-    : <div class:list={['media', 'media--fragment', `media--${fit}`, className]} role="img" aria-label={slot.alt} data-visual><slot /></div>}
+    : <div class:list={['media', 'media--fragment', 'ui', `media--${fit}`, className]} role="img" aria-label={slot.alt} data-visual><slot /></div>}
 
 <style is:global>
   /* One look for every medium: a plain rectangle in the kit's soft radius with its hairline. */

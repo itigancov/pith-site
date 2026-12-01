@@ -158,6 +158,26 @@ const openPith = shortcuts.rows[0];
   @media (max-width: 1279px) {
     .details .wrap > .fill { flex: 1 0 auto; min-height: auto; }
   }
+  /* an upright tablet: the cards stack, too tall for one screen, so each section takes two, and no card
+     is cut by the screen line: the heading and the first card fill screen one, the rest fills screen two
+     (one card, or two halves), --padt under its top, as the kit's .g2 lays out its two groups */
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .details { --h: 2; }
+    .details > .wrap {
+      --screen: calc(100svh - var(--padt) - var(--padb) - var(--bar));
+      --half: calc((var(--screen) - var(--card-gap)) / 2);
+      display: grid; grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr) calc(var(--padt) + var(--padb) + var(--bar)) var(--screen);
+    }
+    .details:has(.card ~ .card ~ .card) > .wrap {
+      grid-template-rows: auto minmax(0, 1fr) calc(var(--padt) + var(--padb) + var(--bar)) var(--half) var(--card-gap) var(--half);
+    }
+    .details .wrap > .grid.fill { display: contents; }
+    .details .card:nth-child(1) { grid-row: 2; }
+    .details .card:nth-child(2) { grid-row: 4; }
+    .details .card:nth-child(3) { grid-row: 6; }
+    .details .card > :global(.media--fragment) { min-height: 0; }
+  }
 
   .d-keys { list-style: none; margin: var(--s-4) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-5); }
   .d-keys li { display: flex; align-items: center; gap: var(--s-3); min-height: 32px; }
