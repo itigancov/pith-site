@@ -1,10 +1,26 @@
 /* Tokens: every colour, face and radius the page sets beyond the kit's printed `:root` block (Base.astro).
    Two families:
-   - `--p-*` are the kit's tokens. Light is the `start.mjs brand` block, as printed, in Base.astro; dark is
-     here. The kit has no dark mode, so dark swaps the same tokens, from the system setting only.
+   - `--p-*` are the kit's tokens. Light is the `start.mjs brand` block, as printed (first block below,
+     loaded after the kit's stylesheets); dark is further down. The kit has no dark mode, so dark swaps
+     the same tokens, from the system setting only. `<meta name="theme-color">` cannot read a token:
+     src/lib/theme.ts holds its two values and tests/design.test.mjs checks them against `--p-bg`.
    - `--pith-*` are the app's own (Pith's artboards and Theme.swift), for every rebuild of Pith's UI on
      the page: the Panel, key caps, the toast, Search rows. Never hard-code these values in a component.
    Every colour token has a light and a dark value (tests/design.test.mjs checks it). Never violet. */
+
+/* `start.mjs brand --page software --bg "#E7E6E2" --surface "#FFFFFF" --ink "#1D1D1F" --muted "#3C3C40" --accent "#3B5BDB" --type geist --radius soft`, as printed */
+:root {
+  --p-bg: #e7e6e2; --p-surface: #ffffff; --p-ink: #1d1d1f; --p-muted: #3c3c40;
+  --p-accent: #3b5bdb; --p-accent-ink: #e7e6e2; --p-action: #3b5bdb; --p-action-ink: #e7e6e2;
+  --p-inv-bg: #1d1d1f; --p-inv-surface: #29292a; --p-inv-ink: #e7e6e2; --p-inv-muted: #939291;
+  --p-inv-accent: #e7e6e2; --p-inv-accent-ink: #1d1d1f; --p-inv-action: #e7e6e2; --p-inv-action-ink: #1d1d1f;
+  --font-display: "Geist", system-ui, sans-serif;
+  --font-text: "Geist", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.035em;
+  --display-tracking-xl: -0.045em;
+}
 
 :root {
   /* Type: Pith is set in the macOS system font; the page chrome uses the kit face (Geist). */
@@ -13,7 +29,13 @@
   --pith-size: 14px;           /* editor text; line height 1.5 */
   --pith-leading: 21px;
   --pith-size-mono: 13px;      /* Markers and code: one size below the text */
-  --pith-size-small: 13px;     /* toast, snippets */
+  --pith-size-small: 13px;     /* toast, snippets, Settings sublabels */
+  --pith-leading-small: 18px;
+  --pith-size-label: 12px;     /* segmented control */
+  --pith-size-tiny: 11px;      /* size samples' numbers, the Appearance previews */
+  --pith-leading-tiny: 14px;
+  --pith-leading-preview: 16px;
+  --pith-leading-row: 20px;    /* Settings rows (text at --pith-size) */
 
   /* Radii (the app's; the page's own come from the kit's soft scale, --r-sm/md/lg) */
   --pith-r-panel: 16px;
@@ -26,6 +48,11 @@
   --pith-r-toast: 17px;
   --pith-r-dot: 3px;           /* Stack dots */
   --pith-r-caret: 1px;
+  --pith-pill-h: 26px;         /* the toast's Undo button, the text-size pill: a capsule */
+  --pith-r-pill: 13px;         /* half of --pith-pill-h */
+  --pith-r-switch: 9px;        /* half of the switch's 18px height */
+  --pith-r-segment: 8px;       /* segmented control */
+  --pith-r-segment-opt: 6px;   /* its options */
 
   /* Motion for the page's own bits (Panel, toast, typing); the kit's .btn keeps the kit's motion. */
   --pith-ease-out: cubic-bezier(0.23, 1, 0.32, 1);

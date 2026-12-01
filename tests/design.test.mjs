@@ -46,6 +46,15 @@ test('the page wears the app: Ink accent, the Panel ground and canvas, light and
       assert.deepEqual(colour(k, t), parseColour(v), `${k} (${t})`);
 });
 
+test('theme-color metas equal the page ground token, light and dark', () => {
+  const tags = site.html.match(/<meta[^>]*name="theme-color"[^>]*>/g) ?? [];
+  for (const t of ['light', 'dark']) {
+    const tag = tags.find((m) => m.includes(`prefers-color-scheme: ${t}`));
+    assert.ok(tag, `${t} theme-color`);
+    assert.deepEqual(parseColour(tag.match(/content="([^"]*)"/)[1]), colour('--p-bg', t), `theme-color (${t}) vs --p-bg`);
+  }
+});
+
 test('the Panel is set in the macOS system font, the page chrome in the kit face', () => {
   assert.match(theme.light['--pith-font'], /^-apple-system, BlinkMacSystemFont/);
   assert.match(theme.light['--pith-font-mono'], /^ui-monospace, "SF Mono"/);

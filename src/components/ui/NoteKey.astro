@@ -1,0 +1,16 @@
+---
+// One typed key of a Note line (see NoteLine.astro, `typing`): a character of the line's Markdown, shown
+// from `--t` on, with the caret resting after it for `--d`. A Marker's character is drawn from its
+// attribute (`isMarker`); `plainUntil` set means it shows as plain text until then (`[data-plain]`, `--s`).
+interface Props {
+  char: string;
+  isMarker: boolean;
+  plainUntil?: number;
+  style: string;
+}
+const { char, isMarker, plainUntil, style } = Astro.props;
+const plain = plainUntil === undefined ? undefined : '';
+---
+{isMarker
+  ? <span class="note-mk note-key" data-mk={char} data-key data-plain={plain} style={style}></span>
+  : <span class="note-key" data-key style={style}>{char}</span>}

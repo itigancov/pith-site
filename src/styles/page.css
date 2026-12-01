@@ -1,5 +1,8 @@
 /* Page CSS: only what the kit lacks. Loaded after the kit's stylesheets. Never edit the kit's files. */
 
+/* A section that holds two screens on a phone, one elsewhere (the kit's --hm, system.css). */
+.hm-2 { --hm: 2; }
+
 /* The nav has no centre links (one page, one action): the action stays on the right line. */
 .nav__actions { margin-left: auto; }
 

@@ -17,6 +17,7 @@
 // its space, a Span until its closing Marker. A heading is one from its first `#`. At rest it is the line.
 import { spans, type NoteLine as Line } from '../../lib/note';
 import type { TypedLine } from '../../lib/typing';
+import NoteKey from './NoteKey.astro';
 
 interface Props {
   line: Line;
@@ -28,38 +29,71 @@ interface Props {
   typing?: TypedLine;
 }
 const { line, index, caret = false, typing } = Astro.props;
+// the Marker without the spaces after it: only the Marker is drawn in mono, the spaces stay text
 const marker = line.marker.trimEnd();
+const markerSpaces = line.marker.slice(marker.length);
 // a wrapped task or list line starts under its text: the Marker's width in mono characters
-const hang = ['task', 'done', 'list'].includes(line.kind) ? `--hang: ${line.marker.length}` : undefined;
+const hangs = ['task', 'done', 'list'].includes(line.kind);
+const hang = hangs ? `--hang: ${line.marker.length}` : undefined;
 
-// typed: one key per character of [from, from + text.length) of the line's Markdown; a Marker's key is drawn
-// from its attribute
-interface TypedKey { ch: string; mk: boolean; plain?: ''; style: string }
-const time = (i: number) => `--t: ${typing!.keys[i].t}ms; --d: ${typing!.keys[i].d}ms`;
-const keys = (text: string, from: number, mk = false, plain?: number): TypedKey[] => [...text].map((ch, i) => ({
-  ch, mk, plain: plain === undefined ? undefined : '', style: time(from + i) + (plain === undefined ? '' : `; --s: ${plain}ms`),
-}));
-let offset = line.marker.length;
+// Typed: one key per character of the line's Markdown. `first` is the index of a text's first character
+// in the line, which is the index of its key in `typing.keys`. A Marker's key is drawn from its attribute.
+interface Key { char: string; isMarker: boolean; plainUntil?: number; style: string }
+const keyTime = (n: number) => `--t: ${typing!.keys[n].t}ms; --d: ${typing!.keys[n].d}ms`;
+const keysOf = (text: string, first: number, isMarker = false, plainUntil?: number): Key[] =>
+  [...text].map((char, i) => ({
+    char, isMarker, plainUntil,
+    style: keyTime(first + i) + (plainUntil === undefined ? '' : `; --s: ${plainUntil}ms`),
+  }));
+
+// a Span is plain until its closing Marker is typed
+function typedSpans() {
+  let first = line.marker.length;
+  return spans(line.text).map((s) => {
+    const from = first;
+    const textFrom = from + s.open.length;
+    first = textFrom + s.text.length + s.close.length;
+    return {
+      kind: s.kind,
+      plainUntil: typing!.keys[first - 1].t,
+      open: keysOf(s.open, from, true),
+      text: keysOf(s.text, textFrom),
+      close: keysOf(s.close, textFrom + s.text.length, true),
+    };
+  });
+}
+// a list or quote Marker is plain until its last character (the space) is typed; a heading's is a Marker at once
+const markerPlainUntil = line.kind === 'heading' ? undefined : typing?.keys[line.marker.length - 1]?.t;
 const typed = typing && {
-  start: `--t: ${typing.start.t}ms; --d: ${typing.start.d}ms`,
-  // a list or quote Marker is plain until its last character (the space); a heading's is a Marker at once
-  marker: [...keys(marker, 0, true, line.kind === 'heading' ? undefined : typing.keys[line.marker.length - 1]?.t),
-    ...keys(line.marker.slice(marker.length), marker.length)],
-  // a Span is plain until its closing Marker is typed
-  spans: spans(line.text).map((s) => {
-    const from = offset;
-    offset += s.open.length + s.text.length + s.close.length;
-    return { kind: s.kind, plain: `--s: ${typing.keys[offset - 1].t}ms`, open: keys(s.open, from, true),
-      text: keys(s.text, from + s.open.length), close: keys(s.close, from + s.open.length + s.text.length, true) };
-  }),
+  start: { char: '', isMarker: false, style: `--t: ${typing.start.t}ms; --d: ${typing.start.d}ms` },
+  marker: [...keysOf(marker, 0, true, markerPlainUntil), ...keysOf(markerSpaces, marker.length)],
+  spans: typedSpans(),
 };
+const parts = spans(line.text);
 ---
 {typed
-  ? (() => {
-    const key = (k: TypedKey) => k.mk ? <span class="note-mk note-key" data-mk={k.ch} data-key data-plain={k.plain} style={k.style}></span> : <span class="note-key" data-key style={k.style}>{k.ch}</span>;
-    return <p class="note-line" data-kind={line.kind} data-line={index} style={hang}><span class="note-key" data-key style={typed.start}></span>{typed.marker.map(key)}{typed.spans.map((s) => s.kind === 'text' ? s.text.map(key) : <span class="note-span" data-span={s.kind} data-plain style={s.plain}>{s.open.map(key)}<span class="note-span__text">{s.text.map(key)}</span>{s.close.map(key)}</span>)}{caret && <span class="note-caret" data-caret></span>}</p>;
-  })()
-  : <p class="note-line" data-kind={line.kind} data-line={index} style={hang}>{marker && <span class="note-mk" data-mk={marker}></span>}{marker && line.marker.slice(marker.length)}{spans(line.text).map((s) => s.kind === 'text' ? s.text : <span class="note-span" data-span={s.kind}><span class="note-mk" data-mk={s.open}></span><span class="note-span__text">{s.text}</span><span class="note-mk" data-mk={s.close}></span></span>)}{caret && <span class="note-caret" data-caret></span>}</p>}
+  ? <p class="note-line" data-kind={line.kind} data-line={index} style={hang}>
+      <NoteKey {...typed.start} />
+      {typed.marker.map((k) => <NoteKey {...k} />)}
+      {typed.spans.map((s) => s.kind === 'text'
+        ? s.text.map((k) => <NoteKey {...k} />)
+        : <span class="note-span" data-span={s.kind} data-plain style={`--s: ${s.plainUntil}ms`}>
+            {s.open.map((k) => <NoteKey {...k} />)}
+            <span class="note-span__text">{s.text.map((k) => <NoteKey {...k} />)}</span>
+            {s.close.map((k) => <NoteKey {...k} />)}
+          </span>)}
+      {caret && <span class="note-caret" data-caret></span>}
+    </p>
+  : <p class="note-line" data-kind={line.kind} data-line={index} style={hang}>
+      {marker && <span class="note-mk" data-mk={marker}></span>}
+      {marker && markerSpaces}
+      {parts.map((s) => s.kind === 'text'
+        ? s.text
+        : <span class="note-span" data-span={s.kind}>
+            <span class="note-mk" data-mk={s.open}></span><span class="note-span__text">{s.text}</span><span class="note-mk" data-mk={s.close}></span>
+          </span>)}
+      {caret && <span class="note-caret" data-caret></span>}
+    </p>}
 
 <style>
   .note-line { margin: 0; min-height: var(--pith-leading); white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -81,8 +115,9 @@ const typed = typing && {
   }
   .note-span[data-span="highlight"] { background: var(--pith-highlight); }
   .note-span[data-span="code"] { background: var(--pith-code-bg); font: 400 var(--pith-size-mono) / var(--pith-leading) var(--pith-font-mono); }
-  .note-mk::before { content: attr(data-mk); }
-  .note-mk {
+  /* Marker keys are drawn by NoteKey, so :global */
+  .note-line :global(.note-mk)::before { content: attr(data-mk); }
+  .note-line :global(.note-mk) {
     font: normal 400 var(--pith-size-mono) / var(--pith-leading) var(--pith-font-mono);
     color: var(--pith-secondary);
   }
@@ -93,8 +128,8 @@ const typed = typing && {
     background: var(--pith-accent); vertical-align: calc(var(--pith-size) * -3 / 14); text-indent: 0;
   }
   /* a typed key's caret: the caret above, after the key, out of the flow; shown only while typing */
-  .note-key { position: relative; }
-  .note-key::after {
+  .note-line :global(.note-key) { position: relative; }
+  .note-line :global(.note-key)::after {
     content: ""; position: absolute; left: calc(100% + 1px); top: 50%; width: 2px; height: var(--caret); margin-top: calc(var(--caret) / -2);
     border-radius: var(--pith-r-caret); background: var(--pith-accent); opacity: 0; pointer-events: none;
   }

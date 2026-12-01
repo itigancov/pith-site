@@ -5,7 +5,7 @@
   "or": "/",
   "stack": {
     "h3": "Page through your Notes",
-    "text": "Every Note sits in one Stack. Swipe, or page with the keys; the footer shows where you are. A new Note lands on top.",
+    "text": "Every Note sits in one Stack. Swipe, or page with the keys; the footer shows where you are. A new Note goes at the end.",
     "keys": [
       { "combos": [["⌘", "N"]], "label": "New Note" },
       { "combos": [["⇧", "⌘", "["], ["⇧", "⌘", "]"]], "label": "Previous or next Note" },

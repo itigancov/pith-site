@@ -26,32 +26,52 @@ function continued(prev: NoteLine, line: NoteLine): string {
   return line.marker === next ? next : '';
 }
 
+/** One typed character of the whole Note, in order: its line, its place in the line's Markdown, the character. */
+interface Stroke { line: number; at: number; ch: string; auto: number }
+
 export function typeNote(markdown: string): Typed {
   const lines = noteLines(markdown);
-  const at: number[][] = [];
-  let t = 0, n = 0, prev = '';
-  lines.forEach((line, i) => {
-    const src = line.marker + line.text;
+  // `auto`: how many leading characters Enter already put on the line (a continued Marker)
+  const strokes: Stroke[] = lines.flatMap((line, i) => {
     const auto = i ? continued(lines[i - 1], line).length : 0;
+    return [...line.marker + line.text].map((ch, at) => ({ line: i, at, ch, auto }));
+  });
+  // a stroke is typed with a jittered gap unless it is the line's first typed key or a doubled Marker key
+  const isFirst = (s: Stroke) => s.at === s.auto;
+  const isRepeat = (s: Stroke, prev: string) => s.ch === prev && /[#*=~_`]/.test(s.ch);
+  const isJittered = (s: Stroke, i: number) => s.at > s.auto && !isRepeat(s, strokes[i - 1]?.ch ?? '');
+  // the jitter of a stroke is picked by how many jittered strokes came before it: the same Note always
+  // types the same way
+  const jitterOf = (i: number) => JITTER[strokes.slice(0, i).filter(isJittered).length % JITTER.length];
+  const gap = (s: Stroke, i: number): number => {
+    if (s.at < s.auto) return 0;
+    if (isFirst(s)) return s.line ? LINE_START : FIRST;
+    const prev = strokes[i - 1]?.ch ?? '';
+    return isRepeat(s, prev) ? REPEAT : KEY + jitterOf(i) + (/[.,]/.test(prev) ? PAUSE : 0);
+  };
+
+  // per line: the time of the caret at its start, then after each key
+  const at: number[][] = [];
+  let t = 0;
+  for (const [i, line] of lines.entries()) {
     if (i) t += LINE_END;
     const times = [t];
-    for (let k = 0; k < src.length; k++) {
-      const ch = src[k];
-      if (k >= auto) {
-        if (k === auto) t += i ? LINE_START : FIRST;
-        else t += ch === prev && /[#*=~_`]/.test(ch) ? REPEAT : KEY + JITTER[n++ % JITTER.length] + (/[.,]/.test(prev) ? PAUSE : 0);
-      }
+    for (const [n, s] of strokes.entries()) {
+      if (s.line !== i) continue;
+      t += gap(s, n);
       times.push(t);
-      prev = ch;
     }
     at.push(times);
-  });
+  }
   // the caret rests at each position until the next is reached; after the last, the Panel's own caret stays
   const flat = at.flat();
-  let j = 0;
-  const key = (time: number): Key => { j++; return { t: time, d: j < flat.length ? flat[j] - time : 0 }; };
+  const offsets = at.map((_, i) => at.slice(0, i).reduce((n, times) => n + times.length, 0));
+  const key = (line: number, pos: number): Key => {
+    const time = at[line][pos], next = flat[offsets[line] + pos + 1];
+    return { t: time, d: next === undefined ? 0 : next - time };
+  };
   return {
-    lines: at.map((times) => ({ start: key(times[0]), keys: times.slice(1).map(key) })),
+    lines: at.map((times, line) => ({ start: key(line, 0), keys: times.slice(1).map((_, k) => key(line, k + 1)) })),
     end: t,
   };
 }
