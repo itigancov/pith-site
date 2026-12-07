@@ -10,7 +10,7 @@
     "build": "astro build",
     "build:gate": "SITE_BASE=/ astro build --outDir dist-gate",
     "preview": "astro preview",
-    "test": "node --test --test-concurrency=1 tests/",
+    "test": "node --test --test-concurrency=1 'tests/*.test.mjs'",
     "gate": "scripts/gate.sh",
     "render-share": "node scripts/render-share.mjs"
   },
