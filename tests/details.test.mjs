@@ -3,11 +3,11 @@
 // the shortcuts as key caps, the rest of Settings in words, the headings in order.
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
-import { build, decode } from './helpers.mjs';
+import { build, decode, DEPLOY_BASE } from './helpers.mjs';
 
 let html, section;
 before(() => {
-  html = build('/pith-site/').html;
+  html = build(DEPLOY_BASE).html;
   const start = html.search(/<section[^>]*\bid="details"/);
   assert.ok(start >= 0, 'the page has a Details section');
   section = html.slice(start, html.indexOf('</section>', start));

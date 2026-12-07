@@ -2,7 +2,7 @@
 
 const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
 
-/** `url('assets/system.css')` -> `/pith-site/assets/system.css` (or `/assets/...` when the base is `/`). */
+/** `url('assets/system.css')` -> `/pith/assets/system.css` (or `/assets/...` when the base is `/`). */
 export function url(path = ''): string {
   return `${base}/${path.replace(/^\/+/, '')}`;
 }

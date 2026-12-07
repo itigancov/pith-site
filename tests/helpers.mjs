@@ -4,6 +4,10 @@ import { mkdtempSync, readFileSync, readdirSync, existsSync, statSync } from 'no
 import { tmpdir } from 'node:os';
 import { join, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { base } from '../site.config.mjs';
+
+/** The base the site is deployed under (site.config.mjs). */
+export const DEPLOY_BASE = base;
 
 /** Recorded GitHub release the build reads instead of the network (src/lib/release.ts, PITH_RELEASE_FIXTURE). */
 export const fixturePath = (name) => fileURLToPath(new URL(`./fixtures/${name}.json`, import.meta.url));

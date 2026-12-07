@@ -5,7 +5,7 @@ import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { build } from './helpers.mjs';
+import { build, DEPLOY_BASE } from './helpers.mjs';
 
 const SITE = 'https://itigancov.github.io';
 const TITLE = 'Pith — live-Markdown notes for macOS';
@@ -23,11 +23,11 @@ const pngSize = (file) => {
 
 const builds = {};
 before(() => {
-  builds['/pith-site/'] = build('/pith-site/');
+  builds[DEPLOY_BASE] = build(DEPLOY_BASE);
   builds['/'] = build('/');
 });
 
-for (const base of ['/pith-site/', '/']) {
+for (const base of [DEPLOY_BASE, '/']) {
   const prefix = SITE + base;
   const file = (b, absolute) => join(b.out, absolute.slice(prefix.length));
 
@@ -72,7 +72,7 @@ test('the favicon follows the system theme, like the app icon', () => {
 });
 
 test('title and h1 say "markdown notes", title and description say macOS', () => {
-  const { html } = builds['/pith-site/'];
+  const { html } = builds[DEPLOY_BASE];
   const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[1].replace(/<[^>]+>/g, '');
   assert.match(TITLE, /markdown notes/i);
   assert.match(h1, /markdown notes/i);

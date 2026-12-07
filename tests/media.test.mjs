@@ -8,11 +8,11 @@ import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { build, decode } from './helpers.mjs';
+import { build, decode, DEPLOY_BASE } from './helpers.mjs';
 
 let site, below;
 before(() => {
-  site = build('/pith-site/');
+  site = build(DEPLOY_BASE);
   // everything after the hero: media below the first screen
   const i = site.html.search(/<section[^>]*\bhero\b[^>]*>/);
   below = site.html.slice(site.html.indexOf('</section>', i));
@@ -23,8 +23,8 @@ const attr = (tag, name) => {
   const m = tag.match(new RegExp(`\\s${name}(?:="([^"]*)")?(?=[\\s>/])`));
   return m ? decode(m[1] ?? '') : null;
 };
-/** A built URL (`/pith-site/_astro/x.avif`) as a file in the build output. */
-const file = (u) => join(site.out, decodeURI(u.replace(/^\/pith-site\//, '').split(/[?#]/)[0]));
+/** A built URL (`/pith/_astro/x.avif`) as a file in the build output. */
+const file = (u) => join(site.out, decodeURI(u.slice(DEPLOY_BASE.length).split(/[?#]/)[0]));
 const urls = (set) => set.split(',').map((s) => s.trim().split(/\s+/)[0]).filter(Boolean);
 const head = (u) => readFileSync(file(u)).subarray(0, 12);
 const is = {

@@ -4,14 +4,14 @@
 // The build reads the release from a recorded response (tests/fixtures/release-next.json, v0.3.1).
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
-import { build, decode } from './helpers.mjs';
+import { build, decode, DEPLOY_BASE } from './helpers.mjs';
 
 const ZIP = 'https://github.com/itigancov/pith/releases/download/v0.3.1/Pith-0.3.1.zip';
 const text = (s) => decode(s.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<wbr\s*\/?>/g, '').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
 
 let html, install, footer;
 before(() => {
-  html = build('/pith-site/', { release: 'release-next' }).html;
+  html = build(DEPLOY_BASE, { release: 'release-next' }).html;
   install = html.match(/<section\b[^>]*\bid="install"[\s\S]*?<\/section>/)?.[0] ?? '';
   footer = html.match(/<footer\b[\s\S]*?<\/footer>/)?.[0] ?? '';
 });

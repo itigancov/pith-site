@@ -4,14 +4,14 @@ import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import {
-  build, pageCopy, contentStrings, pageCss, tokens, resolve, parseColour, over, contrast, colourLiterals,
+  build, pageCopy, contentStrings, pageCss, tokens, resolve, parseColour, over, contrast, colourLiterals, DEPLOY_BASE
 } from './helpers.mjs';
 
 const CONTENT = fileURLToPath(new URL('../src/content/', import.meta.url));
 
 let site, css, theme;
 before(() => {
-  site = build('/pith-site/');
+  site = build(DEPLOY_BASE);
   css = pageCss(site);
   theme = tokens(css);
 });
