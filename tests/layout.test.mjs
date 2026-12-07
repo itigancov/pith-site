@@ -57,7 +57,7 @@ for (const [width, height] of SIZES) {
       range.selectNodeContents(code);
       const br = b.getBoundingClientRect();
       return [...range.getClientRects()].filter((r) => r.width > 0 && r.left < br.right && r.right > br.left && r.top < br.bottom && r.bottom > br.top)
-        .map(() => `${b.getAttribute('aria-label')}: over "${code.textContent}"`);
+        .map((r) => `${b.getAttribute('aria-label')}: over "${code.textContent}" (button ${Math.round(br.left)}-${Math.round(br.right)}, ${Math.round(br.top)}-${Math.round(br.bottom)}; text ${Math.round(r.left)}-${Math.round(r.right)}, ${Math.round(r.top)}-${Math.round(r.bottom)})`);
     }));
     await page.close();
     assert.deepEqual([...new Set(hits)], []);
