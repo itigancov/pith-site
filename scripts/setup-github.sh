@@ -23,7 +23,18 @@ set -euo pipefail
 
 REPO="${REPO:-itigancov/pith-site}"
 APP_REPO="${APP_REPO:-itigancov/pith}"
-SITE_URL="https://itigancov.github.io/pith/"
+# where the site lives is known to site.config.mjs only
+SITE_URL="$(cd "$(dirname "$0")/.." && env -u SITE_BASE node --input-type=module \
+  -e 'import { site, base } from "./site.config.mjs"; console.log(new URL(base, site).href)')"
+
+# 0: GitHub has it; 1: it answers 404. Any other failure stops the script, so no step is skipped by mistake.
+exists() {
+  local err
+  err="$(gh api "$1" --silent 2>&1)" && return 0
+  [[ "$err" == *"HTTP 404"* ]] && return 1
+  echo "$err" >&2
+  exit 1
+}
 
 echo "repo settings"
 gh api -X PATCH "repos/$REPO" \
@@ -62,7 +73,7 @@ else
 fi
 
 echo "pages off"
-if gh api "repos/$REPO/pages" --silent 2>/dev/null; then
+if exists "repos/$REPO/pages"; then
   gh api -X DELETE "repos/$REPO/pages" --silent
 fi
 
@@ -75,7 +86,7 @@ else
 fi
 
 echo "$APP_REPO: pages (workflow build)"
-if gh api "repos/$APP_REPO/pages" --silent 2>/dev/null; then
+if exists "repos/$APP_REPO/pages"; then
   gh api -X PUT "repos/$APP_REPO/pages" -f build_type=workflow --silent
 else
   gh api -X POST "repos/$APP_REPO/pages" -f build_type=workflow --silent
@@ -85,7 +96,7 @@ echo "$APP_REPO: homepage"
 gh api -X PATCH "repos/$APP_REPO" -f homepage="$SITE_URL" --silent
 
 echo "$APP_REPO: deploy"
-if gh api "repos/$APP_REPO/actions/workflows/site.yml" --silent 2>/dev/null; then
+if exists "repos/$APP_REPO/actions/workflows/site.yml"; then
   gh workflow run site.yml --repo "$APP_REPO"
   echo "done: $SITE_URL goes live when the 'site' run on $APP_REPO finishes"
 else
