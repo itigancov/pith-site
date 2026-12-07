@@ -8,6 +8,7 @@ import '../styles/page.css';
 import site from '../content/site.json';
 import { url, absoluteUrl } from '../lib/url';
 import { themeColor } from '../lib/theme';
+import { analytics } from '../../site.config.mjs';
 
 interface Props {
   title?: string;
@@ -69,5 +70,15 @@ const kit =(path: string) => url(`assets/${path}`);
   <script is:inline type="module" src={kit('system.js')}></script>
   <script is:inline type="module" src={kit('motion/motion.js')}></script>
   <script is:inline type="module" src={kit('layout/layout.js')}></script>
+  <!-- Analytics, on the deployed host only: the same HTML in every build, and no hit from dev, tests or the gate. -->
+  <script is:inline define:vars={analytics}>
+    if (location.hostname === host) {
+      const beacon = document.createElement('script');
+      beacon.defer = true;
+      beacon.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+      beacon.dataset.cfBeacon = JSON.stringify({ token });
+      document.body.append(beacon);
+    }
+  </script>
 </body>
 </html>

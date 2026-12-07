@@ -4,7 +4,7 @@ import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { build } from './helpers.mjs';
+import { build, DEPLOY_BASE } from './helpers.mjs';
 
 const text = (html) =>
   html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '')
@@ -15,7 +15,7 @@ const content = (tag) => tag.match(/content="([^"]*)"/)?.[1];
 
 let deploy, root;
 before(() => {
-  deploy = build('/pith-site/');
+  deploy = build(DEPLOY_BASE);
   root = build('/');
 });
 
@@ -45,23 +45,23 @@ test('head: theme-color for light and dark', () => {
 
 test('head: canonical and share tags point at the deployed URL', () => {
   const { html } = deploy;
-  assert.match(html, /<link[^>]*rel="canonical"[^>]*href="https:\/\/itigancov\.github\.io\/pith-site\/?"/);
+  assert.match(html, /<link[^>]*rel="canonical"[^>]*href="https:\/\/itigancov\.github\.io\/pith\/?"/);
   assert.equal(content(meta(html, 'property', 'og:title')[0]), 'Pith — live-Markdown notes for macOS');
 });
 
 const localRefs = (html) =>
   [...html.matchAll(/\b(?:href|src)="(\/[^"]*)"/g)].map((m) => m[1]).filter((u) => !u.startsWith('//'));
 
-test('deploy build: every local link and asset sits under /pith-site/', () => {
+test('deploy build: every local link and asset sits under the deploy base', () => {
   const refs = localRefs(deploy.html);
   assert.ok(refs.length > 0);
-  assert.deepEqual(refs.filter((u) => !u.startsWith('/pith-site/')), []);
+  assert.deepEqual(refs.filter((u) => !u.startsWith(DEPLOY_BASE)), []);
 });
 
 test('SITE_BASE=/ build: the same page served from the root, for the gate', () => {
   const refs = localRefs(root.html);
   assert.ok(refs.some((u) => u.startsWith('/assets/')));
-  assert.deepEqual(refs.filter((u) => u.startsWith('/pith-site/')), []);
+  assert.deepEqual(refs.filter((u) => u.startsWith(DEPLOY_BASE)), []);
   assert.match(root.html, /rel="stylesheet"[^>]*href="\/assets\/system\.css"/);
   assert.ok(existsSync(join(root.out, 'assets', 'system.css')));
 });
@@ -71,8 +71,8 @@ test('no client JS of its own beyond the copy button island and small inline lin
   assert.deepEqual(srcs.filter((s) => !s.includes('/assets/')), []);
   const islands = [...deploy.html.matchAll(/<astro-island\b[^>]*component-url="([^"]*)"/g)].map((m) => m[1]);
   assert.ok(islands.every((u) => /CopyButton/.test(u)), islands.join(' '));
-  // inline: the kit's head line and the live-Markdown trigger (it sets one attribute; CSS types the Note),
-  // besides Astro's loader for the island
+  // inline: the kit's head line, the live-Markdown trigger (it sets one attribute; CSS types the Note) and the
+  // analytics loader (analytics.test.mjs), besides Astro's loader for the island
   const inline = [...deploy.html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1])
     .filter((s) => !/self\.Astro|astro-island/.test(s));
   assert.ok(inline.every((s) => s.length < 1500), `inline scripts: ${inline.map((s) => s.length).join(', ')} characters`);

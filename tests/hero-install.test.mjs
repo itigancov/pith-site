@@ -3,14 +3,14 @@
 // release from a recorded response (tests/fixtures/release-next.json, v0.3.1), never the network.
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
-import { build, decode } from './helpers.mjs';
+import { build, decode, DEPLOY_BASE } from './helpers.mjs';
 
 const ZIP = 'https://github.com/itigancov/pith/releases/download/v0.3.1/Pith-0.3.1.zip';
 const CHANGELOG = 'https://github.com/itigancov/pith/blob/main/CHANGELOG.md';
 const BREW = 'brew install --cask itigancov/tap/pith';
 
 let html;
-before(() => { html = build('/pith-site/', { release: 'release-next' }).html; });
+before(() => { html = build(DEPLOY_BASE, { release: 'release-next' }).html; });
 
 const links = () =>
   [...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map((m) => ({

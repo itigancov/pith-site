@@ -1,31 +1,34 @@
 #!/usr/bin/env bash
-# One-time GitHub setup for itigancov/pith-site. Run by the maintainer, after the first push of `main`
-# (the ruleset and Pages need the branch to exist), as a user who administers the repo:
+# One-time GitHub setup of the two repos behind the site: itigancov/pith-site (source) and itigancov/pith
+# (the app; its Pages serves the site, docs/adr/0004). Run by the maintainer, after the first push of `main`
+# (the ruleset needs the branch to exist), as a user who administers both repos:
 #
-#   scripts/setup-github.sh
+#   PITH_DEPLOY_TOKEN=<token> scripts/setup-github.sh
 #
-# 1. repo settings: squash merges only, delete the branch after merge
-# 2. GitHub Pages, build type "workflow" (deployed by .github/workflows/pages.yml)
-# 3. a ruleset on the default branch: only squash-merged PRs, with the `build-and-gate` check green
-#    (the job in .github/workflows/ci.yml); no deletion, no force push
-# 4. a first deploy
+# PITH_DEPLOY_TOKEN: a fine-grained PAT (owner itigancov, only itigancov/pith, Actions: read and write),
+# made by hand in GitHub settings. Unset, its step is skipped. It is never printed.
+#
+# pith-site:
+#   1. repo settings: squash merges only, delete the branch after merge
+#   2. a ruleset on the default branch: only squash-merged PRs, with the `build-and-gate` check green
+#      (the job in .github/workflows/ci.yml); no deletion, no force push
+#   3. GitHub Pages off
+#   4. the secret PITH_DEPLOY_TOKEN (.github/workflows/deploy.yml dispatches pith's deploy with it)
+# pith:
+#   5. GitHub Pages, build type "workflow"; the repo's homepage is the site
+#   6. a deploy (pith's .github/workflows/site.yml)
 #
 # Re-running is safe: each step is skipped or updated when it already exists.
 set -euo pipefail
 
 REPO="${REPO:-itigancov/pith-site}"
+APP_REPO="${APP_REPO:-itigancov/pith}"
+SITE_URL="https://itigancov.github.io/pith/"
 
 echo "repo settings"
 gh api -X PATCH "repos/$REPO" \
   -F allow_squash_merge=true -F allow_merge_commit=false -F allow_rebase_merge=false \
   -F delete_branch_on_merge=true --silent
-
-echo "pages (workflow build)"
-if gh api "repos/$REPO/pages" --silent 2>/dev/null; then
-  gh api -X PUT "repos/$REPO/pages" -f build_type=workflow --silent
-else
-  gh api -X POST "repos/$REPO/pages" -f build_type=workflow --silent
-fi
 
 echo "ruleset on the default branch"
 RULESET=$(cat <<'JSON'
@@ -58,7 +61,33 @@ else
   echo "$RULESET" | gh api -X POST "repos/$REPO/rulesets" --input - --silent
 fi
 
-echo "first deploy"
-gh workflow run pages.yml --repo "$REPO"
+echo "pages off"
+if gh api "repos/$REPO/pages" --silent 2>/dev/null; then
+  gh api -X DELETE "repos/$REPO/pages" --silent
+fi
 
-echo "done: https://itigancov.github.io/pith-site/ goes live when the 'pages' run finishes"
+if [ -n "${PITH_DEPLOY_TOKEN:-}" ]; then
+  echo "secret PITH_DEPLOY_TOKEN"
+  # on stdin: an argument would show in the process list
+  printf '%s' "$PITH_DEPLOY_TOKEN" | gh secret set PITH_DEPLOY_TOKEN --repo "$REPO"
+else
+  echo "secret PITH_DEPLOY_TOKEN: skipped, the variable is unset"
+fi
+
+echo "$APP_REPO: pages (workflow build)"
+if gh api "repos/$APP_REPO/pages" --silent 2>/dev/null; then
+  gh api -X PUT "repos/$APP_REPO/pages" -f build_type=workflow --silent
+else
+  gh api -X POST "repos/$APP_REPO/pages" -f build_type=workflow --silent
+fi
+
+echo "$APP_REPO: homepage"
+gh api -X PATCH "repos/$APP_REPO" -f homepage="$SITE_URL" --silent
+
+echo "$APP_REPO: deploy"
+if gh api "repos/$APP_REPO/actions/workflows/site.yml" --silent 2>/dev/null; then
+  gh workflow run site.yml --repo "$APP_REPO"
+  echo "done: $SITE_URL goes live when the 'site' run on $APP_REPO finishes"
+else
+  echo "warning: no site.yml on $APP_REPO's main yet. Once it is there: gh workflow run site.yml --repo $APP_REPO" >&2
+fi

@@ -1,0 +1,30 @@
+name: build
+
+# The site's build, called by itigancov/pith's .github/workflows/site.yml, which deploys the artifact to its
+# own Pages (docs/adr/0004). It runs in the caller's context: its GITHUB_TOKEN, its checkout default.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # Reads Pith's latest release at build time (public repo; the token only lifts the rate limit).
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: itigancov/pith-site
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
