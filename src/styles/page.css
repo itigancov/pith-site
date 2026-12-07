@@ -28,8 +28,8 @@
   flex: 1 1 0; min-width: 0; color: var(--ink);
   font: 400 var(--t-small) / 1.45 var(--font-mono); overflow-wrap: anywhere;
 }
-/* a word moves to the next line whole; only a word wider than the line (a long tap path in a wide
-   fallback mono face) breaks inside */
+/* a word moves to the next line whole; a word wider than the line (a tap path, when the face sets a hair
+   wider) breaks after a `/` (CommandText) */
 .install__cmd .tok { display: inline-block; max-width: 100%; }
 /* the hero's command: as tall as the button above it, its copy button the icon alone (its name says what
    it copies, the tick says it is done, a refusal selects the command) */
@@ -90,7 +90,6 @@
   footer .closing__actions > .btn--xl { height: var(--btn-h); font: 500 var(--t-body) / 1 var(--font-text); letter-spacing: 0; }
 }
 /* the command breaks between words, never inside a flag; a phone sets the button under it, full width */
-.closing__cmd .tok { white-space: nowrap; }
 @media (max-width: 639px) {
   .closing__download { display: none; }
   .closing__cmd { flex-wrap: wrap; padding: var(--s-3); }

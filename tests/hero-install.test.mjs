@@ -31,7 +31,7 @@ test('the version shows the latest release, early while 0.x, and links to the ch
 });
 
 test('the Homebrew command is on the page, as text to select', () => {
-  const text = decode(html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
+  const text = decode(html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<wbr\s*\/?>/g, '').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
   assert.ok(text.includes(BREW));
 });
 

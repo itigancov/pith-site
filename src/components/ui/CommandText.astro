@@ -1,0 +1,8 @@
+---
+// A shell command as `<code>`, one `.tok` per word: a line breaks between words, and inside a word only
+// after a `/` (a tap path), never inside a flag. `<CommandText command={c.command} />`. Styles: `.install__cmd`
+// in page.css.
+interface Props { command: string }
+const { command } = Astro.props;
+---
+<code>{command.split(' ').map((t, i) => <>{i > 0 && ' '}<span class="tok">{t.split('/').map((p, j) => <>{j > 0 && <>/<wbr /></>}{p}</>)}</span></>)}</code>

@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { build, decode } from './helpers.mjs';
 
 const ZIP = 'https://github.com/itigancov/pith/releases/download/v0.3.1/Pith-0.3.1.zip';
-const text = (s) => decode(s.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+const text = (s) => decode(s.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<wbr\s*\/?>/g, '').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
 
 let html, install, footer;
 before(() => {

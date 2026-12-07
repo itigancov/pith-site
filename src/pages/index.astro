@@ -9,6 +9,7 @@ import StackSearch from '../components/stack-search/StackSearch.astro';
 import Details from '../components/details/Details.astro';
 import Install from '../components/install/Install.astro';
 import CopyButton from '../components/ui/CopyButton';
+import CommandText from '../components/ui/CommandText.astro';
 import { latestRelease, badgeLabel } from '../lib/release';
 
 const { nav } = site;
@@ -38,7 +39,7 @@ const release = await latestRelease();
               <a class="btn btn--primary install__zip" href={release.zipUrl}>{hero.primary}</a>
               <a class="btn btn--primary install__steps" href="#install">{nav.phoneAction}</a>
               <div class="install__cmd" data-copy>
-                <code>{hero.install.command.split(' ').map((t, i) => <>{i > 0 && ' '}<span class="tok">{t}</span></>)}</code>
+                <CommandText command={hero.install.command} />
                 <CopyButton client:load text={hero.install.command} label={hero.install.copy} copied={hero.install.copied} failed={hero.install.failed} name={hero.install.copyName} variant="secondary" />
               </div>
               <p class="t-small muted install__note">{hero.firstLaunch.text} <a href="#install-zip">{hero.firstLaunch.link}</a>{hero.firstLaunch.end}</p>
@@ -67,7 +68,7 @@ const release = await latestRelease();
         <div class="closing__actions">
           <a class="btn btn--primary btn--xl closing__download" href={release.zipUrl}>{hero.primary}</a>
           <div class="install__cmd closing__cmd" data-copy>
-            <code>{hero.install.command.split(' ').map((t, i) => <>{i > 0 && ' '}<span class="tok">{t}</span></>)}</code>
+            <CommandText command={hero.install.command} />
             <CopyButton client:load text={hero.install.command} label={hero.install.copy} copied={hero.install.copied} failed={hero.install.failed} name={hero.install.copyName} variant="secondary" />
           </div>
         </div>
