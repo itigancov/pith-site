@@ -40,6 +40,9 @@ const slots: Record<string, Slot> = {
   'details-login': { kind: 'fragment', final: 'details-open-at-login-{light,dark}.png', standIn: 'HTML rebuild' },
   'details-text-size': { kind: 'fragment', final: 'details-text-size-{light,dark}.png', standIn: 'HTML rebuild' },
   'details-appearance': { kind: 'fragment', final: 'details-appearance-{light,dark}.png', standIn: 'HTML rebuild' },
+  // Install: the Privacy & Security row that the zip's first launch leads to (steps 3 and 4), an HTML
+  // rebuild in macOS's Settings look until a screenshot lands.
+  'install-gatekeeper': { kind: 'fragment', final: 'install-open-anyway-{light,dark}.png', standIn: 'HTML rebuild' },
   'details-shortcuts': { kind: 'fragment', final: 'details-shortcuts-{light,dark}.png', standIn: 'HTML rebuild' },
 };
 

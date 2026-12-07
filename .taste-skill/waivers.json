@@ -1,5 +1,6 @@
 [
   {"check":"moment-none","target":"(the page)","reason":"the page's one dealt moment is the spec's live-Markdown typing in section#live-markdown (a Note typed into the Panel, once on view, replay on hover); no kit moment types a Note, so the kit's loader cannot mount it"},
   {"check":"no-visual","target":"section#install","reason":"install is commands to copy and steps to follow, as the spec lists; like pricing and order sections it has no picture"},
+  {"check":"split-pair","target":"section#live-markdown > div.wrap > div.grid.live-md__grid","reason":"the rows are the Note's margin notes: each stands level with the line it speaks for, so the right column starts at the Panel's first line, its 30px text inset under the Panel's top edge"},
   {"check":"scroll-reveal","target":"div.pith-panel.live-md__panel","reason":"the spec's dealt moment (see moment-none): the Note is typed key by key once the Panel is seen; the span is a typed word of the drawn Note, not a box revealed by the scroll, and at rest, without script or under reduced motion the finished Note shows"}
 ]

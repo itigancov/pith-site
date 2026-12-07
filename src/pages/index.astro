@@ -71,6 +71,7 @@ const release = await latestRelease();
             <CommandText command={hero.install.command} />
             <CopyButton client:load text={hero.install.command} label={hero.install.copy} copied={hero.install.copied} failed={hero.install.failed} name={hero.install.copyName} variant="secondary" />
           </div>
+          <p class="t-small muted install__note closing__note">{hero.firstLaunch.text} <a href="#install-zip">{hero.firstLaunch.link}</a>{hero.firstLaunch.end}</p>
         </div>
       </div>
       <div class="closing__links">

@@ -8,7 +8,8 @@
 // Motion: CSS animations on NoteLine's typed keys (`[data-key]`, `--t`, `--d`, `[data-plain]`, `--s`),
 // run while the Panel carries `data-typing`; the script below only sets it. The Panel empties ("armed")
 // just before it comes on screen and types once when most of it shows; a mouse over it types it again
-// once it has finished (it is a picture, not a control: no stop in the Tab order). About 4.5 s. No script, no
+// once it has finished (it is a picture, not a control: no stop in the Tab order); the button under the
+// rows types it again for a keyboard or a finger (shown only where the script runs and motion is on). About 4.5 s. No script, no
 // IntersectionObserver callback, reduced motion, print and the kit's data-motion="off" show the finished
 // Note at rest: the default state is the last frame. The Panel is a picture named by `visualLabel`; the
 // class `ui` is the kit's mark for a drawn window (its checks read the Note's lines as the window's own).
@@ -26,6 +27,12 @@ const last = lines.findLastIndex((l) => l.kind !== 'blank');
 const lineOf = (mk: string) => lines.findIndex((l) => l.marker.trim() === mk || l.text.includes(mk));
 const starts = copy.rows.map((r) => typed.lines[Math.max(0, lineOf(r.marker))].start.t);
 const lit = starts.map((from, i) => ({ from, len: (starts[i + 1] ?? typed.end) - from }));
+// how many of the Note's lines each row speaks for, so on a desktop a row stands level with its lines
+const span = copy.rows.map((r, i) => {
+  const from = Math.max(0, lineOf(r.marker));
+  const next = copy.rows[i + 1] ? Math.max(0, lineOf(copy.rows[i + 1].marker)) : last + 1;
+  return Math.max(1, next - from);
+});
 ---
 <section class="section live-md" id={copy.id} aria-labelledby="live-markdown-h">
   <div class="wrap">
@@ -39,9 +46,12 @@ const lit = starts.map((from, i) => ({ from, len: (starts[i + 1] ?? typed.end) -
           {lines.map((line, i) => <NoteLine line={line} index={i} caret={i === last} typing={typed.lines[i]} />)}
         </Panel>
       </div>
-      <ul class="span-6 start-7 live-md__rows" role="list" style={`--end: ${typed.end}ms`}>
-        {copy.rows.map((row, i) => <li style={`--from: ${lit[i].from}ms; --len: ${lit[i].len}ms`}><code class="live-md__mk">{row.marker}</code><span>{row.text}</span></li>)}
-      </ul>
+      <div class="span-6 start-7 live-md__side">
+        <ul class="live-md__rows" role="list" style={`--end: ${typed.end}ms`}>
+          {copy.rows.map((row, i) => <li style={`--from: ${lit[i].from}ms; --len: ${lit[i].len}ms; --lines: ${span[i]}`}><code class="live-md__mk">{row.marker}</code><span>{row.text}</span></li>)}
+        </ul>
+        <button type="button" class="btn btn--secondary btn--sm live-md__replay" hidden data-replay>{copy.replay}</button>
+      </div>
     </div>
   </div>
   <script is:inline>
@@ -62,6 +72,8 @@ const lit = starts.map((from, i) => ({ from, len: (starts[i + 1] ?? typed.end) -
       watch(() => { if (!panel.dataset.typing && !still()) panel.dataset.typing = 'armed'; }, { rootMargin: '0px 0px 40% 0px' });
       watch(play, { threshold: 0.6 });
       panel.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') play(); });
+      const replay = panel.closest('section').querySelector('[data-replay]');
+      if (replay && !still()) { replay.hidden = false; replay.addEventListener('click', play); }
     })();
   </script>
 </section>
@@ -76,25 +88,43 @@ const lit = starts.map((from, i) => ({ from, len: (starts[i + 1] ?? typed.end) -
   /* a desktop: the Note at 24 pt in a Panel resized to it, so its four lines fill the Panel, not its top */
   @media (min-width: 1024px) {
     .live-md__visual .live-md__panel { --pith-size: 24px; --pith-leading: 36px; --pith-size-mono: 22px; --panel-h: 300px; padding: 30px 30px 44px; }
+    /* each line exactly one leading tall (the mono Markers would push a line box past it), so the rows
+       beside it can keep the same pitch */
+    .live-md__visual .live-md__panel :global([data-note] > *) { block-size: 36px; }
   }
-  .live-md__rows { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-5); }
+  .live-md__side { display: grid; justify-items: start; align-content: start; gap: var(--s-6); }
+  .live-md__rows { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-5); justify-self: stretch; }
   .live-md__rows li {
-    display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: baseline; gap: var(--s-4);
+    position: relative; display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: baseline; gap: var(--s-4);
     color: var(--ink); font-size: var(--t-lead);
   }
+  /* a desktop: the rows are the Note's margin. Each stands level with the line(s) it speaks for, at the
+     Panel's own line pitch, and a hairline across the gutter runs from the Panel's edge to its Marker */
+  @media (min-width: 1024px) {
+    .live-md__rows { gap: 0; padding-top: 30px; }
+    .live-md__rows li { min-height: calc(var(--lines) * 36px); line-height: 36px; align-items: start; }
+    .live-md__rows li::before {
+      content: ''; position: absolute; top: 18px; right: 100%; width: var(--gutter); height: 1px;
+      background: var(--line-strong);
+    }
+    .live-md__rows li > * { line-height: 36px; }
+  }
+  /* the replay: a quiet button under the rows; hidden until the script shows it (no script, no replay) */
+  .live-md__replay[hidden] { display: none; }
   /* the Marker as the Panel draws it: mono and dimmed, on the column's left line */
   .live-md__mk { padding: 0; background: none; color: var(--muted); font: 500 1em / 1.5 var(--font-mono); }
   /* the section stays one screen on a short one (1024 x 768) */
   @media (min-width: 640px) and (max-height: 800px) { .live-md__panel { --panel-h: 400px; } }
-  /* an upright tablet: the Panel stacks over the rows; it grows into the screen's height (resized, as the
-     app's Panel can be), so the section is not a short block over an empty half */
+  /* an upright tablet: the Panel stacks over the rows, at the desktop's 24 pt and as tall as its four
+     lines, so the Note fills it rather than its top; the block sits in the middle of the screen */
   @media (min-width: 640px) and (max-width: 1023px) and (min-height: 801px) {
-    .live-md__panel { --panel-h: clamp(440px, 100svh - 540px, 640px); }
+    .live-md__visual .live-md__panel { --pith-size: 24px; --pith-leading: 36px; --pith-size-mono: 22px; --panel-h: 300px; padding: 30px 30px 44px; }
   }
   @media (max-width: 639px) {
     /* one screen: the Note's four lines and the Stack dots, no more */
     .live-md__panel { --panel-h: 240px; }
     .live-md__rows { gap: var(--s-4); }
+    .live-md__side { gap: var(--s-4); }
     .live-md__rows li { font-size: var(--t-body); }
   }
 
@@ -112,6 +142,7 @@ const lit = starts.map((from, i) => ({ from, len: (starts[i + 1] ?? typed.end) -
        Marker in Ink; at the end every row is as it was */
     :root:not([data-motion="off"]) .live-md:has(.live-md__panel[data-typing="play"]) .live-md__rows li { animation: lm-dim var(--end) linear, lm-row var(--len) linear var(--from); }
     :root:not([data-motion="off"]) .live-md:has(.live-md__panel[data-typing="play"]) .live-md__mk { animation: lm-row-mk var(--len) linear var(--from); }
+    :root:not([data-motion="off"]) .live-md:has(.live-md__panel[data-typing="play"]) .live-md__rows li::before { animation: lm-lead var(--len) linear var(--from); }
     .live-md__panel[data-typing="armed"] :global(*),
     .live-md__panel[data-typing="armed"] :global(*)::after { animation-play-state: paused !important; }
   }
@@ -120,6 +151,7 @@ const lit = starts.map((from, i) => ({ from, len: (starts[i + 1] ?? typed.end) -
   @keyframes lm-dim { from, to { color: var(--muted); } }
   @keyframes lm-row { from, to { color: var(--ink); } }
   @keyframes lm-row-mk { from, to { color: var(--accent); } }
+  @keyframes lm-lead { from, to { background-color: var(--accent); } }
   /* as Pith draws a Marker it does not read as one yet: text, in the text's face and colour */
   @keyframes lm-plain-marker { from, to { font-family: var(--pith-font); font-size: var(--pith-size); color: var(--pith-text); } }
   @keyframes lm-plain-span { from, to { font-weight: 400; font-style: normal; background-color: transparent; } }

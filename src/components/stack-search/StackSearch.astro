@@ -5,6 +5,7 @@
 // The Stack is an HTML rebuild on the app's tokens (a `fragment` slot until its PNG lands): a Note of its
 // own in the Panel, two Notes before it standing out behind, the footer dots at the fourth of seven, and
 // ⇧⌘] under it, the key that pages on. It fills what the words leave, on the neutral wallpaper.
+// On a desktop the Search screen mirrors the Stack's: its picture on the left, its words on the right.
 // Search is an HTML rebuild too (a `fragment` slot until its clip lands): the Panel's Search screen, the
 // query in the field, three rows with the match highlighted in each snippet, two of them selected, and
 // the pill that says ⌘⌫ moves them to Trash. Square on a desktop, so it runs as far down as the Stack.
@@ -173,9 +174,13 @@ const parts = (s: string) => s.split(/==(.+?)==/).map((text, i) => ({ text, hit:
   }
   .ss-search__selected { font-weight: 600; }
   .ss-search__hint { padding-left: 12px; border-left: 1px solid var(--pith-toast-line); color: var(--pith-toast-ink-dim); }
-  /* a desktop: the Search frame is square, so the screen's picture runs as far down as the Stack's does */
+  /* a desktop: the Search frame is square, so the screen's picture runs as far down as the Stack's does;
+     and the second screen is the first one mirrored, the picture on the left, so the two screens do not
+     read as one layout twice */
   @media (min-width: 1024px) {
     .ss__media--search :global(.media) { aspect-ratio: 1; height: auto; }
+    .ss__media--search { grid-column: 1 / span 6; grid-row: 1; }
+    .grid:has(> .ss__media--search) > .ss__text { grid-column: 7 / -1; grid-row: 1; }
   }
   /* a short desktop screen (1024 x 768): the keys sit at the foot of their screen, on the Stack
      picture's bottom line, so the words run the screen's height beside the picture */
