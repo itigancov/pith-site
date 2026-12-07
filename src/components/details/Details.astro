@@ -87,6 +87,9 @@ const { trash, shortcuts } = copy;
     .details .wrap > .grid.fill { display: contents; }
     .details .card:nth-child(1) { grid-row: 2; }
     .details .card:nth-child(2) { grid-row: 4; }
+    /* the Shortcuts are a list, not a picture that can grow: the card keeps its rows' height and stands in
+       the middle of its screen, so it does not end in an empty white box */
+    .details .card:nth-child(2) { align-self: center; }
     .details .card > :global(.media--fragment) { min-height: 0; }
   }
 

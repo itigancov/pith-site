@@ -22,7 +22,8 @@
   "failed": "Press ⌘C",
   "zip": {
     "heading": "Zip",
-    "notarized": "Pith is ad-hoc signed and not notarized: there is no Developer ID. Homebrew handles it. From the zip, macOS blocks the first launch until you allow it.",
+    "notarized": "Pith is not notarized: Apple notarizes only apps with a paid Developer ID, and Pith has no Developer ID. Homebrew handles it for you. From the zip, macOS blocks the first launch until you allow it.",
+    "gatekeeper": { "heading": "Security", "message": "“Pith” was blocked to protect your Mac.", "button": "Open Anyway" },
     "source": { "text": "The code is open: read it, or build Pith yourself from", "link": "the source", "href": "https://github.com/itigancov/pith", "end": "." },
     "steps": [
       { "link": "Download the zip", "text": "and unzip it." },

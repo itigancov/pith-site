@@ -2,9 +2,13 @@
 // Install: Homebrew first (four commands, each copyable), then the zip with the Gatekeeper steps.
 // Requirements sit in the heading block, above both options. All words: src/content/install.json.
 // Only Install is open: upgrade and the two uninstalls are a disclosure under it, the one that deletes
-// the Notes with its warning.
+// the Notes with its warning. Under the zip's steps, the Privacy & Security row they lead to, rebuilt in
+// macOS's Settings look (a `fragment` slot until its screenshot lands), so step 4 is seen before it is
+// needed. Each card is as tall as its words; on a tablet and a phone the zip's row stands on the
+// wallpaper and takes what the card leaves, so no card ends in an empty white box.
 import install from '../../content/install.json';
 import Cmd from './Command.astro';
+import Media from '../ui/Media.astro';
 import { latestRelease } from '../../lib/release';
 
 const release = await latestRelease();
@@ -40,6 +44,15 @@ const [first, ...rest] = brew.commands;
             <li><span>{'link' in s && <><a href={release.zipUrl}>{s.link}</a>{' '}</>}{s.text}</span></li>
           ))}
         </ol>
+        <Media slot="install-gatekeeper" fit="fill" class="gk-media">
+          <div class="gk">
+            <span class="gk__heading">{zip.gatekeeper.heading}</span>
+            <div class="gk__row">
+              <span class="gk__message">{zip.gatekeeper.message}</span>
+              <span class="gk__button">{zip.gatekeeper.button}</span>
+            </div>
+          </div>
+        </Media>
       </div>
     </div>
   </div>
@@ -79,9 +92,45 @@ const [first, ...rest] = brew.commands;
   /* two cards side by side under 1280 leave a command too little room beside "Copy": the button keeps
      its icon only (its name says what it copies, the tick says it is done), so the command wraps beside
      it and the section stays one screen on an upright tablet */
-  /* an upright tablet: the two cards run to the section's foot, so its screen is not half empty */
+  /* an upright tablet: the zip's card runs to the section's foot, its Privacy & Security row on the
+     wallpaper taking what the steps leave; the Homebrew card keeps its words' height, no empty box */
   @media (min-width: 640px) and (max-width: 1023px) {
     .install-grid { flex: 1 0 auto; }
+  }
+  @media (max-width: 1023px) {
+    .install-opt:first-child { align-self: start; }
+    #install-zip { display: flex; flex-direction: column; }
+    #install-zip > .gk-media {
+      flex: 1 1 auto; height: auto; aspect-ratio: auto; display: grid; place-items: center;
+      padding: var(--s-5); background: var(--pith-wallpaper); min-height: 160px;
+    }
+  }
+  @media (max-width: 639px) {
+    #install-zip > .gk-media { padding: var(--s-4) var(--s-3); min-height: 0; }
+  }
+  /* a short upright tablet (768 x 1024) has no room for the row under the steps in one screen: the steps
+     say it in words there */
+  @media (min-width: 640px) and (max-width: 1023px) and (max-height: 1099px) {
+    #install-zip > .gk-media { display: none; }
+  }
+
+  /* the Privacy & Security row: a Settings group under its heading, its button as macOS draws one; on a
+     desktop it stands on the card, in line with the steps' words */
+  @media (min-width: 1024px) {
+    #install-zip > .gk-media { background: none; box-shadow: none; overflow: visible; margin-left: calc(28px + var(--s-3)); }
+  }
+  .gk { display: grid; gap: 6px; width: 100%; max-width: 440px; font: 400 var(--pith-size-small) / var(--pith-leading-small) var(--pith-font); color: var(--pith-text); }
+  .gk__heading { padding-left: 10px; font-weight: 600; color: var(--pith-text); }
+  .gk__row {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px var(--s-4); min-height: 44px; padding: 8px 10px 8px 14px;
+    border-radius: var(--pith-r-row); background: var(--pith-group-bg); box-shadow: var(--pith-group-ring);
+  }
+  /* the message keeps one line while it can; a narrow row sets the button under it, at its end */
+  .gk__message { flex: 1 1 15em; text-wrap: pretty; }
+  .gk__button { margin-left: auto; }
+  .gk__button {
+    flex: none; white-space: nowrap; padding: 3px 10px; border-radius: var(--pith-r-key);
+    background: var(--pith-key-bg); color: var(--pith-key-ink); box-shadow: var(--pith-key-shadow); font-weight: 500;
   }
   @media (min-width: 640px) and (max-width: 1279px) {
     .cmds .install__cmd { flex-wrap: nowrap; }

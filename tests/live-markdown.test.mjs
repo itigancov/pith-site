@@ -227,6 +227,29 @@ test('a mouse over the Panel types it again from the start; another pass while i
   await page.close();
 });
 
+test('a button under the rows types it again, for a keyboard or a finger; reduced motion has no button', async () => {
+  const page = await open({}, { frozen: true });
+  await toView(page);
+  await page.eval(() => window.__lm.animations().forEach((a) => a.finish()));
+  const r = await page.eval((label) => {
+    const button = [...window.__lm.section.querySelectorAll('button')].find((b) => b.textContent.trim() === label);
+    if (!button || button.hidden) return { button: false };
+    button.focus();
+    button.click();
+    return { button: true, focused: document.activeElement === button, running: window.__lm.running().length, text: window.__lm.observe().text };
+  }, copy.replay);
+  assert.ok(r.button, `a visible button "${copy.replay}"`);
+  assert.ok(r.focused, 'it takes focus');
+  assert.ok(r.running > 0, 'typing again');
+  assert.equal(r.text, '', 'from an empty Note');
+  await page.close();
+
+  const still = await open({ 'prefers-reduced-motion': 'reduce' });
+  const shown = await still.eval(() => [...window.__lm.section.querySelectorAll('button')].filter((b) => b.getClientRects().length).length);
+  assert.equal(shown, 0, 'no replay where nothing moves');
+  await still.close();
+});
+
 test('the Panel is a picture, not a control: Tab passes it by', async () => {
   const page = await open({}, { frozen: true });
   await toView(page);

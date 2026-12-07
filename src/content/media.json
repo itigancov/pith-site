@@ -5,6 +5,9 @@
   "search-results": {
     "alt": "Search in Pith: the query region in the field, four Notes listed with the match highlighted in each snippet, two of them selected, and the pill “2 selected · ⌘⌫ Move to Trash”"
   },
+  "install-gatekeeper": {
+    "alt": "System Settings, Privacy & Security: under Security, the message “Pith” was blocked to protect your Mac, with its Open Anyway button"
+  },
   "details-trash": {
     "alt": "The Pith Panel after a Note was moved to Trash, with the toast “Note moved to Trash” and its Undo button"
   },

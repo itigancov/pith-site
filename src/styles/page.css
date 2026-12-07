@@ -31,12 +31,12 @@
 /* a word moves to the next line whole; a word wider than the line (a tap path, when the face sets a hair
    wider) breaks after a `/` (CommandText) */
 .install__cmd .tok { display: inline-block; max-width: 100%; }
-/* the hero's command: as tall as the button above it, its copy button the icon alone (its name says what
-   it copies, the tick says it is done, a refusal selects the command) */
-.hero .install__cmd { min-height: var(--btn-h); max-width: 100%; padding-block: var(--s-1); padding-right: var(--s-1); }
+/* the hero's command: the box and its "Copy" button as in Install and the close (one copy button on the
+   page); the box no wider than the command and its button */
+.hero .install__cmd { max-width: 100%; padding-block: var(--s-1); padding-right: var(--s-1); }
+/* a phone: the hero stays one screen with the labelled button */
+@media (max-width: 639px) { .hero .install { margin-top: var(--s-5); } }
 .hero .install__cmd code { flex: 0 1 auto; }
-.hero .copy__button { width: calc(var(--btn-h) - 2 * var(--s-1) - 2px); height: calc(var(--btn-h) - 2 * var(--s-1) - 2px); padding-inline: 0; justify-content: center; }
-.hero .copy__words { display: none; }
 /* the version closes the facts line, a link to the changelog, set off by the line's own dot */
 .install__version { white-space: nowrap; color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .install__version::before { content: '· '; display: inline-block; white-space: pre; text-decoration: none; }
@@ -85,13 +85,18 @@
    gets the command alone (it cannot run the zip). */
 .closing__actions { display: grid; gap: var(--s-3); }
 .closing__cmd { min-height: 100%; }
+/* the zip's one catch under the close's Download too, as under the hero's: whichever button is pressed,
+   the next step is said beside it */
+.closing__actions > .closing__note { grid-column: 1 / -1; }
+/* the footer's one line: the kit sets it at 1.25, under the 1.3 the leading check asks of two lines */
+.closing__links .footer__lede { line-height: 1.35; }
 @media (min-width: 640px) { .closing__actions { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gutter); } }
 @media (max-width: 1023px) {
   footer .closing__actions > .btn--xl { height: var(--btn-h); font: 500 var(--t-body) / 1 var(--font-text); letter-spacing: 0; }
 }
 /* the command breaks between words, never inside a flag; a phone sets the button under it, full width */
 @media (max-width: 639px) {
-  .closing__download { display: none; }
+  .closing__download, .closing__note { display: none; }
   .closing__cmd { flex-wrap: wrap; padding: var(--s-3); }
   .closing__cmd code { flex-basis: 100%; }
   .closing__cmd .copy, .closing__cmd .copy__button { width: 100%; justify-content: center; }
