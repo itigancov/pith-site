@@ -1,0 +1,69 @@
+---
+// Pith's Panel rebuilt in HTML on the app's tokens (--pith-*), light and dark (artboards: Main, Editor-Dark):
+// a solid ground, the 16px corner, the app's shadow, no title bar; the Note inset 22px, 40px at the foot
+// for the Stack dots. The real Panel has no slide or scale of its own (it fades in 150ms): motion belongs
+// to the page that shows it.
+//
+//   <Panel note={markdown} />                          a Note from its Markdown source, the caret after its last line
+//   <Panel note={markdown} caret={false} stack={{ count: 7, current: 2 }} />   with the Stack dots
+//   <Panel><NoteLine line={…} index={0} /> …</Panel>   the lines composed by the caller (typing states)
+//   <Panel note={…}><div slot="foot">…</div></Panel>   something else at the foot instead of the dots (a toast)
+//
+// The Panel is a picture: it is aria-hidden unless `label` names it (then role="img"); a visual that holds
+// it gives the text alternative. Other attributes (class, style, data-*) go on the root, `[data-panel]`;
+// a class passed in carries the caller's scoped styles, so the caller can place and animate the root.
+// Size: --panel-w and --panel-h (default 540 x 440, the app's default), each capped at 100% of its box.
+// A Panel too short for its Note cuts it at the text inset; the gate's cut-text fails a line the Panel
+// itself cuts, so let a frame round the visual crop it instead (hero/DesktopPanel.astro on a phone).
+// Laid over another box in a drawn visual (role="img"), place it with position: absolute, or the gate's
+// spill check reads it as running off that box.
+import { noteLines } from '../../lib/note';
+import NoteLine from './NoteLine.astro';
+
+interface Props {
+  /** the Note's Markdown source */
+  note?: string;
+  /** the caret after the last line with text (default true) */
+  caret?: boolean;
+  /** the Stack dots at the foot: how many Notes, which one shows (0-based); at most 7 dots, as the app */
+  stack?: { count: number; current: number } | false;
+  /** the accessible name, when the Panel stands alone */
+  label?: string;
+  [attr: string]: unknown;
+}
+const { note, caret = true, stack = false, label, class: cls, ...attrs } = Astro.props;
+const lines = note ? noteLines(note) : [];
+const last = lines.findLastIndex((l) => l.kind !== 'blank');
+const a11y = label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': 'true' };
+const dots = stack ? Array.from({ length: Math.min(stack.count, 7) }, (_, i) => i === Math.min(stack.current, 6)) : [];
+---
+<div class:list={['pith-panel', cls]} data-panel {...a11y} {...attrs}>
+  <div class="pith-panel__note" data-note>
+    {Astro.slots.has('default')
+      ? <slot />
+      : lines.map((line, i) => <NoteLine line={line} index={i} caret={caret && i === last} />)}
+  </div>
+  {Astro.slots.has('foot')
+    ? <slot name="foot" />
+    : stack && <div class="pith-panel__dots" data-stack>{dots.map((current) => <i class:list={{ current }}></i>)}</div>}
+</div>
+
+<style>
+  .pith-panel {
+    position: relative; box-sizing: border-box; overflow: hidden; padding: 22px 22px 40px;
+    inline-size: var(--panel-w, 540px); block-size: var(--panel-h, 440px);
+    max-inline-size: 100%; max-block-size: 100%;
+    border-radius: var(--pith-r-panel); background: var(--pith-panel-bg); color: var(--pith-text);
+    box-shadow: var(--pith-panel-shadow);
+    font: 400 var(--pith-size) / var(--pith-leading) var(--pith-font);
+    text-align: start; -webkit-font-smoothing: antialiased;
+  }
+  /* the Note is cut at the text inset, so no line runs under the dots */
+  .pith-panel__note { block-size: 100%; overflow: hidden; }
+  .pith-panel__dots {
+    position: absolute; inset-inline: 0; bottom: 14px;
+    display: flex; justify-content: center; align-items: center; gap: 5px;
+  }
+  .pith-panel__dots i { inline-size: 5px; block-size: 5px; border-radius: var(--pith-r-dot); background: var(--pith-dot); }
+  .pith-panel__dots i.current { inline-size: 12px; background: var(--pith-dot-current); }
+</style>

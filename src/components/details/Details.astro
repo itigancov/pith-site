@@ -1,0 +1,130 @@
+---
+// Details: one section, one screen (two on a phone): Trash with its undo toast, and the seven reassignable
+// Shortcuts, whose card names the rest of Settings (login, text size, appearance) in words: rows you set
+// once do not get a screen of their own. Each card holds a fragment of the app. There is no
+// screenshot for any of them yet, so each is a `fragment` slot (src/lib/media.ts) filled with an HTML
+// rebuild in the app's tokens (--pith-*); when the final PNG lands the slot becomes an image slot and
+// the rebuild goes. The words are in src/content/details.json, the Trash Note in notes/trash.md.
+import copy from '../../content/details.json';
+import trashNote from '../../content/notes/trash.md?raw';
+import { noteLines } from '../../lib/note';
+import KeyCap from '../ui/KeyCap.astro';
+import Media from '../ui/Media.astro';
+import Panel from '../ui/Panel.astro';
+
+const { trash, shortcuts } = copy;
+---
+<section class="section details hm-2" id={copy.id} aria-labelledby="details-h">
+  <div class="wrap">
+      <div class="section-head">
+        <h2 id="details-h">{copy.h2}</h2>
+        <p>{copy.lead}</p>
+      </div>
+      <div class="grid fill">
+        <article class="card card--row m-nolift span-7">
+          <h3>{trash.h3}</h3>
+          <p>{trash.text}</p>
+          <Media slot="details-trash" fit="fill">
+            <Panel class="d-panel">
+              {noteLines(trashNote).map((l) => (
+                <div class:list={['ln', l.kind]}>{l.marker && <span class="mk" data-mk={l.marker}></span>}{l.text}</div>
+              ))}
+              <div slot="foot" class="d-toast">
+                <span>{trash.toast}</span>
+                <span class="d-toast__undo"><span>{trash.undo}</span><span class="d-toast__key">{trash.undoKey}</span></span>
+              </div>
+            </Panel>
+          </Media>
+        </article>
+
+        <article class="card card--row m-nolift span-5">
+          <h3>{shortcuts.h3}</h3>
+          <p>{shortcuts.text}</p>
+          <Media slot="details-shortcuts" fit="fill">
+            <div class="d-group d-group--list" aria-hidden="true">
+              {shortcuts.rows.map((r) => (
+                <div class="d-row" data-shortcut>
+                  <span class="d-row__name">{r.name}</span>
+                  <span class="d-combo">{r.keys.map((k) => <KeyCap>{k}</KeyCap>)}</span>
+                </div>
+              ))}
+            </div>
+          </Media>
+        </article>
+      </div>
+  </div>
+</section>
+
+<style>
+  /* a fragment sits on the neutral wallpaper, centred, in the card's last box */
+  .details :global(.media--fragment) {
+    display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: var(--s-6) var(--s-5);
+    background: var(--pith-wallpaper); min-height: 280px; margin-top: var(--s-6);
+  }
+  .details :global(.media--fragment) > * { min-width: 0; }
+  /* card titles take the page's one h3 size (the checker holds one size per level) */
+  .details .card > h3 { font-size: var(--t-h3); line-height: 1.2; }
+  /* the fragment takes what the card leaves; on a phone the cards and groups grow with their content */
+  .details .card > :global(.media--fragment) { flex: 1 1 auto; height: auto; }
+  /* the Shortcuts are a Settings group, not a window: they stand on the card itself, without the desktop
+     wallpaper and its frame, so the page's one frame does not repeat in every picture */
+  .details .card > :global(.media--fragment:has(.d-group)) { background: none; box-shadow: none; padding: 0; place-items: start stretch; }
+  .details .card > :global(.media--fragment:has(.d-group)) .d-group { max-width: none; }
+  /* below 1280 a section grows with its content (system.css): the cards keep their own height, never collapse */
+  @media (max-width: 1279px) {
+    .details .wrap > .fill { flex: 1 0 auto; min-height: auto; }
+  }
+  /* an upright tablet and a phone: the cards stack, too tall for one screen, so the section takes two and
+     no card is cut by the screen line: the heading and Trash fill screen one, the Shortcuts fill screen
+     two, --padt under its top, as the kit's .g2 lays out its two groups */
+  @media (max-width: 1023px) {
+    .details { --h: 2; }
+    .details > .wrap {
+      --screen: calc(100svh - var(--padt) - var(--padb) - var(--bar));
+      display: grid; grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr) calc(var(--padt) + var(--padb) + var(--bar)) var(--screen);
+    }
+    .details .wrap > .grid.fill { display: contents; }
+    .details .card:nth-child(1) { grid-row: 2; }
+    .details .card:nth-child(2) { grid-row: 4; }
+    .details .card > :global(.media--fragment) { min-height: 0; }
+  }
+
+  .d-combo { display: inline-flex; gap: 4px; flex: none; }
+
+  /* the Panel with its toast: Trash */
+  .d-panel { --panel-w: 440px; --panel-h: 220px; }
+  /* the Note's lines are divs here (the checker reads a paragraph in two boxes as text three boxes deep) */
+  .ln { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .ln.heading { font-weight: 700; }
+  .ln.list { padding-left: 16px; text-indent: -16px; }
+  .mk::before { content: attr(data-mk); }
+  .mk { font: 400 var(--pith-size-mono) / var(--pith-leading) var(--pith-font-mono); color: var(--pith-secondary); }
+  .d-toast {
+    position: absolute; left: 50%; bottom: 12px; translate: -50% 0; width: max-content; max-width: calc(100% - 24px);
+    display: flex; align-items: center; gap: 12px; min-height: 34px; padding: 4px 6px 4px 14px; box-sizing: border-box;
+    border-radius: var(--pith-r-toast); background: var(--pith-toast-bg); color: var(--pith-toast-ink);
+    box-shadow: var(--pith-toast-shadow); font: 400 var(--pith-size-small) / 1.2 var(--pith-font);
+  }
+  /* the message wraps before the Undo pill is pushed out of the toast; a phone's Panel drops the key hint */
+  .d-toast > span:first-child { min-width: 0; }
+  @media (max-width: 479px) { .d-toast__key { display: none; } }
+  .d-toast__undo {
+    flex: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; height: var(--pith-pill-h); padding: 0 10px; border-radius: var(--pith-r-pill);
+    background: var(--pith-toast-button); color: var(--pith-toast-action); font-weight: 600;
+  }
+  .d-toast__key { font-weight: 400; color: var(--pith-toast-ink-dim); }
+  /* the toast rises again when the card is hovered: 200ms, ease-out, a replay of what the app does */
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .card:hover .d-toast { animation: d-toast-in 220ms var(--pith-ease-out); }
+  }
+  @keyframes d-toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  /* Shortcuts: a group of Settings rows */
+  .d-group {
+    width: 100%; max-width: 380px; border-radius: var(--pith-r-row); background: var(--pith-group-bg); color: var(--pith-text);
+    box-shadow: var(--pith-group-ring); font: 400 var(--pith-size) / var(--pith-leading-row) var(--pith-font);
+  }
+  .d-row { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); min-height: 44px; padding: 8px 16px; }
+  .d-row + .d-row { border-top: 1px solid var(--pith-row-line); }
+</style>

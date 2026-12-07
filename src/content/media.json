@@ -1,0 +1,14 @@
+{
+  "stack-paging": {
+    "alt": "The Pith Stack: a Note in the Panel with the Notes before it behind, the footer dots at the fourth of seven, and ⇧⌘] to page on"
+  },
+  "search-results": {
+    "alt": "Search in Pith: the query region in the field, four Notes listed with the match highlighted in each snippet, two of them selected, and the pill “2 selected · ⌘⌫ Move to Trash”"
+  },
+  "details-trash": {
+    "alt": "The Pith Panel after a Note was moved to Trash, with the toast “Note moved to Trash” and its Undo button"
+  },
+  "details-shortcuts": {
+    "alt": "Pith Settings, Shortcuts tab: seven rows, from Open Pith to Move to Trash, each with its key caps"
+  }
+}

@@ -1,0 +1,212 @@
+---
+// Stack and Search: two screens. Screen one: the Stack with ⌘N, ⇧⌘[ / ⇧⌘], ⌘1, beside its picture.
+// Screen two: Search with ⌘F and ⌘G / ⇧⌘G, beside its picture. The media are slots (src/lib/media.ts);
+// the words are in src/content/stack-search.json. Between two combos a "/" shows and "or" is read.
+// The Stack is an HTML rebuild on the app's tokens (a `fragment` slot until its PNG lands): a Note of its
+// own in the Panel, two Notes before it standing out behind, the footer dots at the fourth of seven, and
+// ⇧⌘] under it, the key that pages on. It fills what the words leave, on the neutral wallpaper.
+// Search is an HTML rebuild too (a `fragment` slot until its clip lands): the Panel's Search screen, the
+// query in the field, three rows with the match highlighted in each snippet, two of them selected, and
+// the pill that says ⌘⌫ moves them to Trash. Square on a desktop, so it runs as far down as the Stack.
+import copy from '../../content/stack-search.json';
+import note from '../../content/notes/stack.md?raw';
+import KeyCap from '../ui/KeyCap.astro';
+import Media from '../ui/Media.astro';
+import Panel from '../ui/Panel.astro';
+
+const { screen } = copy.search;
+/** A snippet's text and its match, marked ==like this== in the content file. */
+const parts = (s: string) => s.split(/==(.+?)==/).map((text, i) => ({ text, hit: i % 2 === 1 }));
+---
+<section class="section g2 stack-search" id={copy.id} aria-labelledby="stack-search-h">
+  <div class="wrap">
+    <div class="group">
+      <div class="section-head">
+        <h2 id="stack-search-h">{copy.h2}</h2>
+        <p>{copy.lead}</p>
+      </div>
+      <div class="grid fill">
+        <div class="span-5 split-col ss__text">
+          <h3>{copy.stack.h3}</h3>
+          <p>{copy.stack.text}</p>
+          <ul class="ss__keys" role="list">
+            {copy.stack.keys.map((r) => (
+              <li>
+                <span class="ss__combos">
+                  {r.combos.map((combo, i) => (
+                    <>
+                      {i > 0 && <><span class="ss__or" aria-hidden="true">{copy.or}</span><span class="sr-only">{copy.orSpoken}</span></>}
+                      <span class="ss__combo">{combo.map((k) => <KeyCap>{k}</KeyCap>)}</span>
+                    </>
+                  ))}
+                </span>
+                <span class="ss__label">{r.label}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div class="span-6 start-7 ss__media ss__media--stack">
+          <Media slot="stack-paging" fit="fill">
+            <div class="ss-stack" aria-hidden="true">
+              <Panel class="ss-stack__sheet ss-stack__sheet--far" />
+              <Panel class="ss-stack__sheet ss-stack__sheet--near" />
+              <Panel class="ss-stack__front" note={note} caret={false} stack={{ count: 7, current: 3 }} />
+            </div>
+            <span class="ss-stack__keys" aria-hidden="true">{copy.stack.pageKeys.map((k) => <KeyCap>{k}</KeyCap>)}</span>
+          </Media>
+        </div>
+      </div>
+    </div>
+    <div class="group">
+      <div class="grid fill">
+        <div class="span-5 split-col ss__text">
+          <h3>{copy.search.h3}</h3>
+          <p>{copy.search.text}</p>
+          <ul class="ss__keys" role="list">
+            {copy.search.keys.map((r) => (
+              <li>
+                <span class="ss__combos">
+                  {r.combos.map((combo, i) => (
+                    <>
+                      {i > 0 && <><span class="ss__or" aria-hidden="true">{copy.or}</span><span class="sr-only">{copy.orSpoken}</span></>}
+                      <span class="ss__combo">{combo.map((k) => <KeyCap>{k}</KeyCap>)}</span>
+                    </>
+                  ))}
+                </span>
+                <span class="ss__label">{r.label}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div class="span-6 start-7 ss__media ss__media--search">
+          <Media slot="search-results" fit="fill">
+            <Panel class="ss-search">
+              <div class="ss-search__field">
+                <svg class="ss-search__glass" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4.2-4.2" /></svg>
+                <span class="ss-search__query">{screen.query}</span>
+                <span class="ss-search__count">{screen.count}</span>
+              </div>
+              <div class="ss-search__rows">
+                {screen.rows.map((r) => (
+                  <div class="ss-search__row" data-selected={r.selected ? '' : undefined}>
+                    <span class="ss-search__title">{r.title}</span>
+                    <span class="ss-search__time">{r.time}</span>
+                    <span class="ss-search__snippet">{parts(r.snippet).map((p) => (p.hit ? <mark>{p.text}</mark> : p.text))}</span>
+                  </div>
+                ))}
+              </div>
+              <div slot="foot" class="ss-search__pill">
+                <span class="ss-search__selected">{screen.pill.count}</span>
+                <span class="ss-search__hint">{screen.pill.hint}</span>
+              </div>
+            </Panel>
+          </Media>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .ss__text { justify-content: start; align-self: start; }
+  .ss__text > p { color: var(--muted); max-width: 46ch; margin: 0; }
+  /* the keys in one column, the labels in the next: every label starts on one line */
+  .ss__keys { list-style: none; margin: var(--s-4) 0 0; padding: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--s-3) var(--s-4); }
+  .ss__keys li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; min-height: 36px; }
+  .ss__combos { display: inline-flex; align-items: center; gap: var(--s-3); flex: none; }
+  .ss__combo { display: inline-flex; gap: 4px; }
+  .ss__or { color: var(--muted); }
+  .ss__label { color: var(--ink); }
+  .ss__media { min-height: 0; }
+  /* the Stack: on the wallpaper, the Panel in front and two Notes before it behind, each a step higher,
+     narrower and fainter, so their top edges stand out over it; the paging keys under it */
+  .ss__media :global(.media--fragment) {
+    display: grid; justify-items: center; align-content: center; gap: var(--s-5);
+    padding: var(--s-6) var(--s-5); background: var(--pith-wallpaper);
+  }
+  .ss__media--stack :global(.media--fragment) { container-type: size; }
+  /* the Panel as tall as the frame leaves under the sheets' edges, the keys and the padding; 280px at most */
+  .ss-stack { position: relative; inline-size: min(100%, 440px); block-size: clamp(180px, 100cqh - 160px, 280px); }
+  .ss-stack > :global(.pith-panel) { position: absolute; inset: auto 0 0; --panel-w: 100%; --panel-h: 100%; transform-origin: 50% 0; }
+  .ss-stack > :global(.ss-stack__sheet--near) { translate: 0 -14px; scale: .94; opacity: .8; }
+  .ss-stack > :global(.ss-stack__sheet--far) { translate: 0 -27px; scale: .88; opacity: .55; }
+  .ss-stack__keys { display: inline-flex; gap: 4px; }
+  /* from a tablet up, the key column is as wide as the widest combo (⇧⌘[ / ⇧⌘]), so the Stack's labels
+     and the Search's start on one line; a phone keeps each list to its own keys */
+  @media (min-width: 640px) { .ss__keys { grid-template-columns: minmax(13.75rem, max-content) minmax(0, 1fr); } }
+  @media (max-width: 1023px) {
+    .ss__media { margin-top: var(--s-5); }
+  }
+  /* Search: the Panel's Search screen. The field on top, the rows under it (two selected), the pill at
+     the foot; the Panel takes its content's height */
+  .ss-search { --panel-w: min(100%, 440px); --panel-h: auto; padding: 8px 8px 58px; }
+  .ss-search__field {
+    display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px;
+    border-radius: var(--pith-r-row); background: var(--pith-field-bg);
+  }
+  .ss-search__glass { flex: none; width: 15px; height: 15px; fill: none; stroke: var(--pith-secondary); stroke-width: 2; stroke-linecap: round; }
+  .ss-search__query { flex: 1 1 auto; min-width: 0; color: var(--pith-text); }
+  /* the caret after the query, as the field has it */
+  .ss-search__query::after {
+    content: ''; display: inline-block; width: 2px; height: 1.1em; margin-left: 1px; vertical-align: -.15em;
+    border-radius: var(--pith-r-caret); background: var(--pith-accent);
+  }
+  .ss-search__count { flex: none; font-size: var(--pith-size-small); color: var(--pith-secondary); }
+  .ss-search__rows { display: grid; gap: 2px; margin-top: 8px; }
+  .ss-search__row {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 2px;
+    padding: 8px 12px; border-radius: var(--pith-r-row);
+  }
+  .ss-search__row[data-selected] { background: var(--pith-row-selected); }
+  .ss-search__title { font-weight: 600; color: var(--pith-text); min-width: 0; }
+  .ss-search__time { font-size: var(--pith-size-small); color: var(--pith-secondary); font-variant-numeric: tabular-nums; }
+  .ss-search__snippet {
+    grid-column: 1 / -1; font-size: var(--pith-size-small); line-height: var(--pith-leading-small); color: var(--pith-secondary);
+  }
+  .ss-search__snippet mark { padding: 0 2px; border-radius: var(--pith-r-code); background: var(--pith-hit-bg); color: var(--pith-hit-text); }
+  /* the pill under the list while two rows or more are selected: a hint, as dark as the toast */
+  .ss-search__pill {
+    position: absolute; left: 50%; bottom: 12px; translate: -50% 0; width: max-content; max-width: calc(100% - 24px);
+    display: flex; align-items: center; gap: 12px; height: 34px; padding: 0 14px;
+    border-radius: var(--pith-r-toast); background: var(--pith-toast-bg); color: var(--pith-toast-ink);
+    box-shadow: var(--pith-toast-shadow); font: 400 var(--pith-size-small) / 1 var(--pith-font); white-space: nowrap;
+  }
+  .ss-search__selected { font-weight: 600; }
+  .ss-search__hint { padding-left: 12px; border-left: 1px solid var(--pith-toast-line); color: var(--pith-toast-ink-dim); }
+  /* a desktop: the Search frame is square, so the screen's picture runs as far down as the Stack's does */
+  @media (min-width: 1024px) {
+    .ss__media--search :global(.media) { aspect-ratio: 1; height: auto; }
+  }
+  /* a short desktop screen (1024 x 768): the keys sit at the foot of their screen, on the Stack
+     picture's bottom line, so the words run the screen's height beside the picture */
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    .ss__keys { margin-top: auto; }
+  }
+  /* an upright tablet: the words run in two columns (the text, its keys) and the Stack picture takes
+     what the screen leaves under them, so each screen holds its whole part */
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .ss__text { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: var(--s-4); }
+    .ss__text > h3 { grid-column: 1 / -1; }
+    .ss__keys { margin: 0; align-self: start; }
+    .group > .grid.fill:has(> .ss__media--stack) { grid-template-rows: auto minmax(0, 1fr); }
+    .ss__media--stack :global(.media--fill) { height: 100%; aspect-ratio: auto; }
+  }
+  /* a phone: the first screen holds the lead, the Stack's words, keys and picture */
+  @media (max-width: 639px) {
+    .ss__keys { margin-top: 0; }
+    /* the Stack frame takes its content's height: the Panel (the Note's four lines) under the sheets' edges, the keys */
+    .ss__media--stack :global(.media--fill) { aspect-ratio: auto; height: auto; container-type: normal; }
+    .ss-stack { block-size: 148px; }
+    /* the frames' ground narrower, so each screen holds its whole picture: the Stack's Note, all four
+       Search rows */
+    .ss__media :global(.media--fragment) { padding: var(--s-3); gap: var(--s-4); }
+  }
+  /* a narrow phone (320): the h3s say what the lead says, so it goes; the Stack's Note wraps to more lines,
+     so its Panel is taller; the Search screen holds two rows, the two selected, and the list runs on past
+     the Panel's foot, as it scrolls in the app */
+  @media (max-width: 379px) {
+    .stack-search .section-head > p { display: none; }
+    .ss-stack { block-size: 190px; }
+    .ss-search__row:nth-child(n + 3) { display: none; }
+  }
+</style>

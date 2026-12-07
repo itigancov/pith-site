@@ -1,0 +1,101 @@
+---
+import Base from '../layouts/Base.astro';
+import site from '../content/site.json';
+import hero from '../content/hero.json';
+import footer from '../content/footer.json';
+import DesktopPanel from '../components/hero/DesktopPanel.astro';
+import LiveMarkdown from '../components/live-markdown/LiveMarkdown.astro';
+import StackSearch from '../components/stack-search/StackSearch.astro';
+import Details from '../components/details/Details.astro';
+import Install from '../components/install/Install.astro';
+import CopyButton from '../components/ui/CopyButton';
+import CommandText from '../components/ui/CommandText.astro';
+import { latestRelease, badgeLabel } from '../lib/release';
+
+const { nav } = site;
+const release = await latestRelease();
+---
+<Base description={hero.sub}>
+  <header class="nav">
+    <div class="wrap nav__bar">
+      <a class="skip-link" href="#top">{site.skipLink}</a>
+      <a class="nav__logo" href="#top">{site.name}</a>
+      <div class="nav__actions">
+        <a class="btn btn--primary nav__download" href={release.zipUrl}>{nav.action}</a>
+        <a class="btn btn--primary nav__install" href="#install">{nav.phoneAction}</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero hero--split" data-enter aria-labelledby="hero-h">
+      <div class="wrap">
+        <div class="hero-text grid hero__grid">
+          <div class="hero__text span-5">
+            <h1 id="hero-h">{hero.h1}</h1>
+            <p class="hero__lead">{hero.sub}</p>
+            <p class="t-small muted hero__fact"><span>{hero.fact}</span> <a class="install__version" href={release.changelogUrl}>{badgeLabel(release.version)}</a></p>
+            <div class="install">
+              <a class="btn btn--primary install__zip" href={release.zipUrl}>{hero.primary}</a>
+              <a class="btn btn--primary install__steps" href="#install">{nav.phoneAction}</a>
+              <div class="install__cmd" data-copy>
+                <CommandText command={hero.install.command} />
+                <CopyButton client:load text={hero.install.command} label={hero.install.copy} copied={hero.install.copied} failed={hero.install.failed} name={hero.install.copyName} variant="secondary" />
+              </div>
+              <p class="t-small muted install__note">{hero.firstLaunch.text} <a href="#install-zip">{hero.firstLaunch.link}</a>{hero.firstLaunch.end}</p>
+            </div>
+          </div>
+          <div class="hero__media span-6 start-7">
+            <DesktopPanel />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <LiveMarkdown />
+    <StackSearch />
+    <Details />
+    <Install />
+  </main>
+
+  <footer class="footer closing" id="contact" aria-labelledby="close-h">
+    <div class="wrap">
+      <div class="closing__cta close--type">
+        <div class="section-head">
+          <h2 id="close-h">{footer.heading}</h2>
+          <p>{footer.closing}</p>
+        </div>
+        <div class="closing__actions">
+          <a class="btn btn--primary btn--xl closing__download" href={release.zipUrl}>{hero.primary}</a>
+          <div class="install__cmd closing__cmd" data-copy>
+            <CommandText command={hero.install.command} />
+            <CopyButton client:load text={hero.install.command} label={hero.install.copy} copied={hero.install.copied} failed={hero.install.failed} name={hero.install.copyName} variant="secondary" />
+          </div>
+        </div>
+      </div>
+      <div class="closing__links">
+        <div class="grid">
+          <div class="span-6 stack-4">
+            <a class="nav__logo" href="#top">{site.name}</a>
+            <p class="footer__lede">{footer.lede}</p>
+          </div>
+          <div class="span-3 start-7 footer__col">
+            <h3>{footer.pageHeading}</h3>
+            <ul>
+              {footer.pageLinks.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+            </ul>
+          </div>
+          <div class="span-3 footer__col">
+            <h3>{footer.linksHeading}</h3>
+            <ul>
+              {footer.links.map((l) => <li><a href={'release' in l ? release[l.release] : l.href}>{l.label}</a></li>)}
+            </ul>
+          </div>
+        </div>
+        <div class="footer__legal">
+          <span>{footer.legal}</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+</Base>

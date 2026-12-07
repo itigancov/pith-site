@@ -1,0 +1,69 @@
+{
+  "id": "details",
+  "h2": "Kept on your Mac",
+  "lead": "Each Note is saved as you type, as plain Markdown, in one SQLite database on your Mac. No account, no sync.",
+  "trash": {
+    "h3": "Trash, with undo",
+    "text": "⌘⌫ moves a Note to Trash. The toast offers Undo for a few seconds; after that, Restore it or Delete it permanently from Trash.",
+    "toast": "Note moved to Trash",
+    "undo": "Undo",
+    "undoKey": "⌘Z"
+  },
+  "shortcuts": {
+    "h3": "Shortcuts and Settings",
+    "text": "Seven Shortcuts are yours to change: the Hotkey and six in the Panel. Settings also holds Open at login, the text size (10 to 48 pt) and the appearance: System, Light or Dark.",
+    "rows": [
+      {
+        "name": "Open Pith",
+        "keys": [
+          "⌥",
+          "Space"
+        ]
+      },
+      {
+        "name": "New Note",
+        "keys": [
+          "⌘",
+          "N"
+        ]
+      },
+      {
+        "name": "Latest Note",
+        "keys": [
+          "⌘",
+          "1"
+        ]
+      },
+      {
+        "name": "Search",
+        "keys": [
+          "⌘",
+          "F"
+        ]
+      },
+      {
+        "name": "Previous Note",
+        "keys": [
+          "⇧",
+          "⌘",
+          "["
+        ]
+      },
+      {
+        "name": "Next Note",
+        "keys": [
+          "⇧",
+          "⌘",
+          "]"
+        ]
+      },
+      {
+        "name": "Move to Trash",
+        "keys": [
+          "⌘",
+          "⌫"
+        ]
+      }
+    ]
+  }
+}

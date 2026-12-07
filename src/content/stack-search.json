@@ -1,0 +1,36 @@
+{
+  "id": "stack-search",
+  "h2": "Many Notes, one Stack",
+  "lead": "Notes pile up. The Stack keeps them in order, and Search finds the one you meant.",
+  "or": "/",
+  "stack": {
+    "pageKeys": ["⇧", "⌘", "]"],
+    "h3": "Page through your Notes",
+    "text": "Every Note sits in one Stack. Swipe, or page with the keys; the footer shows where you are. A new Note goes at the end.",
+    "keys": [
+      { "combos": [["⌘", "N"]], "label": "New Note" },
+      { "combos": [["⇧", "⌘", "["], ["⇧", "⌘", "]"]], "label": "Previous or next Note" },
+      { "combos": [["⌘", "1"]], "label": "Latest Note" }
+    ]
+  },
+  "search": {
+    "h3": "Search every Note",
+    "text": "One field over all Notes. Matches are highlighted in each snippet, so the right row is easy to pick. Select several and ⌘⌫ moves them to Trash at once.",
+    "keys": [
+      { "combos": [["⌘", "F"]], "label": "Search" },
+      { "combos": [["⌘", "G"], ["⇧", "⌘", "G"]], "label": "Next or previous match" }
+    ],
+    "screen": {
+      "query": "region",
+      "count": "4 notes · esc",
+      "rows": [
+        { "title": "SQL to rerun", "time": "9:15 AM", "snippet": "group by ==region==, last 30 days", "selected": true },
+        { "title": "Sales call notes", "time": "Nov 12", "snippet": "…and the EMEA ==region== wants the export by Friday", "selected": true },
+        { "title": "Standup", "time": "Nov 10", "snippet": "split the dashboard by ==region== before the review" },
+        { "title": "Q1 planning", "time": "Nov 3", "snippet": "hiring per ==region==, then the budget" }
+      ],
+      "pill": { "count": "2 selected", "hint": "⌘⌫ Move to Trash" }
+    }
+  },
+  "orSpoken": "or"
+}

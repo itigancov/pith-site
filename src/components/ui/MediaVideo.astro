@@ -1,0 +1,31 @@
+---
+// A video slot, the GIF's replacement: mp4 and webm with a WebP poster, muted, native controls (the
+// visitor starts and pauses it), nothing fetched but the poster until it is played. Light and dark are
+// two <video> elements; the other scheme's is hidden by CSS (see MediaImage.astro) and loads nothing.
+import { getImage } from 'astro:assets';
+import type { VideoSlot } from '../../lib/media';
+
+interface Props {
+  slot: VideoSlot & { alt: string };
+  eager: boolean;
+  fit: 'natural' | 'fill';
+  class?: string;
+}
+const { slot, eager, fit, class: className } = Astro.props;
+
+const variants = await Promise.all((['light', 'dark'] as const).map(async (scheme) => {
+  const f = slot[scheme];
+  const poster = await getImage({ src: f.poster, format: 'webp', quality: 72 });
+  return { scheme, ...f, posterUrl: poster.src };
+}));
+const { width, height } = variants[0];
+---
+<figure class:list={['media', `media--${fit}`, className]} style={`--media-ratio: ${width} / ${height}`}>
+  {variants.map((v) => (
+    <video class={`media__${v.scheme}`} width={v.width} height={v.height} poster={v.posterUrl}
+      preload={eager ? 'metadata' : 'none'} controls muted loop playsinline aria-label={slot.alt}>
+      <source src={v.webm} type="video/webm">
+      <source src={v.mp4} type="video/mp4">
+    </video>
+  ))}
+</figure>

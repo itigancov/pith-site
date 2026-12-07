@@ -1,0 +1,12 @@
+{
+  "title": "Pith — live-Markdown notes for macOS",
+  "name": "Pith",
+  "skipLink": "Skip to content",
+  "nav": {
+    "action": "Download for Mac",
+    "phoneAction": "Install"
+  },
+  "share": {
+    "imageAlt": "The Pith Panel open over another window on a Mac, showing a Markdown note, with the ⌥ and Space keys lit under it"
+  }
+}

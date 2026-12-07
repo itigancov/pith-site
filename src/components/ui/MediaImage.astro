@@ -1,0 +1,38 @@
+---
+// A picture slot as <picture>: AVIF and WebP in three widths, the dark variant behind
+// `prefers-color-scheme: dark`. The <img> is the light WebP. Lazy unless `eager`.
+import { getImage } from 'astro:assets';
+import type { ImageSlot } from '../../lib/media';
+
+interface Props {
+  slot: ImageSlot & { alt: string };
+  eager: boolean;
+  fit: 'natural' | 'fill';
+  sizes?: string;
+  class?: string;
+}
+const { slot, eager, fit, sizes = '(min-width: 1280px) 640px, (min-width: 1024px) 50vw, 100vw', class: className } = Astro.props;
+
+const FORMATS = [['avif', 'image/avif', 55], ['webp', 'image/webp', 78]] as const;
+// 2x of the widest the page shows it (640 CSS px), never more than the source has
+const sets = async (src: ImageSlot['light']['src']) => {
+  const widths = [640, 960, 1280].filter((w) => w <= src.width);
+  const out = await Promise.all(FORMATS.map(async ([format, type, quality]) => {
+    const files = await Promise.all(widths.map(async (width) => ({ width, ...(await getImage({ src, width, format, quality })) })));
+    return { type, srcset: files.map((f) => `${f.src} ${f.width}w`).join(', ') };
+  }));
+  return out;
+};
+const light = await sets(slot.light.src);
+const dark = await sets(slot.dark.src);
+const fallback = await getImage({ src: slot.light.src, width: 960, format: 'webp', quality: 78 });
+const { width, height } = fallback.attributes;
+---
+<figure class:list={['media', `media--${fit}`, className]} style={`--media-ratio: ${width} / ${height}`}>
+  <picture>
+    {dark.map((s) => <source type={s.type} srcset={s.srcset} sizes={sizes} media="(prefers-color-scheme: dark)" />)}
+    {light.map((s) => <source type={s.type} srcset={s.srcset} sizes={sizes} />)}
+    <img src={fallback.src} width={width} height={height} alt={slot.alt}
+      loading={eager ? 'eager' : 'lazy'} decoding={eager ? 'sync' : 'async'} fetchpriority={eager ? 'high' : 'auto'}>
+  </picture>
+</figure>

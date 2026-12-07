@@ -1,0 +1,136 @@
+---
+// One line of a Note as Pith shows it (Theme.swift, the Markdown-Spec board): the text stays Markdown and
+// every Marker stays visible, in the mono face and the secondary colour, never bold, italic or struck. A
+// heading is bold at the text's own size, its `#` dimmed; a done task is secondary; tasks and lists hang
+// their wrapped lines under the text. Inline Spans: **bold**, *italic*, ~~strike~~, ==highlight== and
+// `code` on their plates, [link](url) in the link colour.
+// Markers are drawn from an attribute: the kit's system.js outlines literal [bracket] text as a placeholder.
+//
+// Hooks for motion: the line is `[data-kind="<kind>"]` with `data-line` (its index), a Span
+// `[data-span="<kind>"]`, a Marker `[data-mk]`, the caret `[data-caret]`.
+//
+// Typed (`typing`, from lib/typing.ts): the same line split into keys, one element per character of its
+// Markdown, `[data-key]` with `--t` (when it is typed) and `--d` (how long the caret rests after it); an
+// empty key at the line's start holds the caret after Enter. Each key draws a caret after itself (its
+// ::after, hidden): the caller's CSS shows it for `--d` from `--t` and hides the key until `--t`.
+// `[data-plain]` with `--s` marks what Pith shows as plain text until `--s`: a list or quote Marker until
+// its space, a Span until its closing Marker. A heading is one from its first `#`. At rest it is the line.
+import { spans, type NoteLine as Line } from '../../lib/note';
+import type { TypedLine } from '../../lib/typing';
+import NoteKey from './NoteKey.astro';
+
+interface Props {
+  line: Line;
+  /** the line's index in its Note, as `data-line` */
+  index?: number;
+  /** the caret after the line's text */
+  caret?: boolean;
+  /** the line's keys, timed, to type it */
+  typing?: TypedLine;
+}
+const { line, index, caret = false, typing } = Astro.props;
+// the Marker without the spaces after it: only the Marker is drawn in mono, the spaces stay text
+const marker = line.marker.trimEnd();
+const markerSpaces = line.marker.slice(marker.length);
+// a wrapped task or list line starts under its text: the Marker's width in mono characters
+const hangs = ['task', 'done', 'list'].includes(line.kind);
+const hang = hangs ? `--hang: ${line.marker.length}` : undefined;
+
+// Typed: one key per character of the line's Markdown. `first` is the index of a text's first character
+// in the line, which is the index of its key in `typing.keys`. A Marker's key is drawn from its attribute.
+interface Key { char: string; isMarker: boolean; plainUntil?: number; style: string }
+const keyTime = (n: number) => `--t: ${typing!.keys[n].t}ms; --d: ${typing!.keys[n].d}ms`;
+const keysOf = (text: string, first: number, isMarker = false, plainUntil?: number): Key[] =>
+  [...text].map((char, i) => ({
+    char, isMarker, plainUntil,
+    style: keyTime(first + i) + (plainUntil === undefined ? '' : `; --s: ${plainUntil}ms`),
+  }));
+
+// a Span is plain until its closing Marker is typed
+function typedSpans() {
+  let first = line.marker.length;
+  return spans(line.text).map((s) => {
+    const from = first;
+    const textFrom = from + s.open.length;
+    first = textFrom + s.text.length + s.close.length;
+    return {
+      kind: s.kind,
+      plainUntil: typing!.keys[first - 1].t,
+      open: keysOf(s.open, from, true),
+      text: keysOf(s.text, textFrom),
+      close: keysOf(s.close, textFrom + s.text.length, true),
+    };
+  });
+}
+// a list or quote Marker is plain until its last character (the space) is typed; a heading's is a Marker at once
+const markerPlainUntil = line.kind === 'heading' ? undefined : typing?.keys[line.marker.length - 1]?.t;
+const typed = typing && {
+  start: { char: '', isMarker: false, style: `--t: ${typing.start.t}ms; --d: ${typing.start.d}ms` },
+  marker: [...keysOf(marker, 0, true, markerPlainUntil), ...keysOf(markerSpaces, marker.length)],
+  spans: typedSpans(),
+};
+const parts = spans(line.text);
+---
+{typed
+  ? <p class="note-line" data-kind={line.kind} data-line={index} style={hang}>
+      <NoteKey {...typed.start} />
+      {typed.marker.map((k) => <NoteKey {...k} />)}
+      {typed.spans.map((s) => s.kind === 'text'
+        ? s.text.map((k) => <NoteKey {...k} />)
+        : <span class="note-span" data-span={s.kind} data-plain style={`--s: ${s.plainUntil}ms`}>
+            {s.open.map((k) => <NoteKey {...k} />)}
+            <span class="note-span__text">{s.text.map((k) => <NoteKey {...k} />)}</span>
+            {s.close.map((k) => <NoteKey {...k} />)}
+          </span>)}
+      {caret && <span class="note-caret" data-caret></span>}
+    </p>
+  : <p class="note-line" data-kind={line.kind} data-line={index} style={hang}>
+      {marker && <span class="note-mk" data-mk={marker}></span>}
+      {marker && markerSpaces}
+      {parts.map((s) => s.kind === 'text'
+        ? s.text
+        : <span class="note-span" data-span={s.kind}>
+            <span class="note-mk" data-mk={s.open}></span><span class="note-span__text">{s.text}</span><span class="note-mk" data-mk={s.close}></span>
+          </span>)}
+      {caret && <span class="note-caret" data-caret></span>}
+    </p>}
+
+<style>
+  .note-line { margin: 0; min-height: var(--pith-leading); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .note-line[data-kind="heading"] { font-weight: 700; }
+  .note-line[data-kind="done"] { color: var(--pith-secondary); }
+  /* hanging indent: a wrapped line starts under the text, not under the Marker (as in the app); a mono
+     character is .6em of the Marker size (6 characters of `- [ ] ` = 47px at 13px, the artboards' value) */
+  .note-line:is([data-kind="task"], [data-kind="done"], [data-kind="list"]) {
+    padding-left: calc(var(--hang) * .6 * var(--pith-size-mono));
+    text-indent: calc(var(--hang) * -.6 * var(--pith-size-mono));
+  }
+  .note-span[data-span="bold"] { font-weight: 700; }
+  .note-span[data-span="italic"] { font-style: italic; }
+  .note-span[data-span="strike"] .note-span__text { text-decoration: line-through; }
+  .note-span[data-span="link"] .note-span__text { color: var(--pith-link); }
+  .note-span:is([data-span="highlight"], [data-span="code"]) {
+    margin: 0 -2px; padding: 1px 2px; border-radius: var(--pith-r-code);
+    box-decoration-break: clone; -webkit-box-decoration-break: clone;
+  }
+  .note-span[data-span="highlight"] { background: var(--pith-highlight); }
+  .note-span[data-span="code"] { background: var(--pith-code-bg); font: 400 var(--pith-size-mono) / var(--pith-leading) var(--pith-font-mono); }
+  /* Marker keys are drawn by NoteKey, so :global */
+  .note-line :global(.note-mk)::before { content: attr(data-mk); }
+  .note-line :global(.note-mk) {
+    font: normal 400 var(--pith-size-mono) / var(--pith-leading) var(--pith-font-mono);
+    color: var(--pith-secondary);
+  }
+  /* the caret follows the text size, as the app's does: 17px tall, 3px under the baseline at 14px */
+  .note-line { --caret: calc(var(--pith-size) * 17 / 14); }
+  .note-caret {
+    display: inline-block; width: 2px; height: var(--caret); margin: 0 -1px 0 1px; border-radius: var(--pith-r-caret);
+    background: var(--pith-accent); vertical-align: calc(var(--pith-size) * -3 / 14); text-indent: 0;
+  }
+  /* a typed key's caret: the caret above, after the key, out of the flow; shown only while typing */
+  .note-line :global(.note-key) { position: relative; }
+  .note-line :global(.note-key)::after {
+    content: ""; position: absolute; left: calc(100% + 1px); top: 50%; width: 2px; height: var(--caret); margin-top: calc(var(--caret) / -2);
+    border-radius: var(--pith-r-caret); background: var(--pith-accent); opacity: 0; pointer-events: none;
+  }
+</style>

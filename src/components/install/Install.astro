@@ -1,0 +1,113 @@
+---
+// Install: Homebrew first (four commands, each copyable), then the zip with the Gatekeeper steps.
+// Requirements sit in the heading block, above both options. All words: src/content/install.json.
+// Only Install is open: upgrade and the two uninstalls are a disclosure under it, the one that deletes
+// the Notes with its warning.
+import install from '../../content/install.json';
+import Cmd from './Command.astro';
+import { latestRelease } from '../../lib/release';
+
+const release = await latestRelease();
+const { brew, zip } = install;
+const [first, ...rest] = brew.commands;
+---
+<section class="hm-2" id="install" aria-labelledby="install-h">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="install-h">{install.heading}</h2>
+      <p>{install.requirements}</p>
+    </div>
+    <div class="grid install-grid">
+      <div class="card span-6 install-opt">
+        <h3>{brew.heading}</h3>
+        <p class="muted">{brew.lead}</p>
+        <ul class="cmds">
+          <Cmd c={first} />
+        </ul>
+        <details class="cmds-more">
+          <summary>{brew.more}</summary>
+          <ul class="cmds">
+            {rest.map((c) => <Cmd c={c} />)}
+          </ul>
+        </details>
+      </div>
+      <div class="card span-6 install-opt" id="install-zip">
+        <h3>{zip.heading}</h3>
+        <p class="muted">{zip.notarized}</p>
+        <p class="muted">{zip.source.text} <a href={zip.source.href}>{zip.source.link}</a>{zip.source.end}</p>
+        <ol class="steps">
+          {zip.steps.map((s) => (
+            <li><span>{'link' in s && <><a href={release.zipUrl}>{s.link}</a>{' '}</>}{s.text}</span></li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  /* Two options side by side; one column on a phone (the kit's grid). Commands reuse .install__cmd. */
+  .install-opt { display: grid; align-content: start; gap: var(--s-4); }
+  .install-opt h3 { font: 500 var(--t-h3) / 1.25 var(--font-display); letter-spacing: var(--display-tracking); }
+  .cmds { display: grid; gap: var(--s-4); margin: 0; padding: 0; list-style: none; }
+  .cmds li { display: grid; gap: var(--s-2); min-width: 0; }
+  .cmds__label { display: flex; flex-wrap: wrap; gap: 0 var(--s-2); }
+  .cmds__warning { color: var(--ink); font-weight: 500; }
+  /* upgrade and uninstall: a native disclosure, its summary a quiet text button with the kit's chevron
+     turned by the open state; the commands under it as the open one's */
+  .cmds-more { border-top: 1px solid var(--line); padding-top: var(--s-4); }
+  .cmds-more > summary {
+    display: inline-flex; align-items: center; gap: var(--s-2); min-height: 44px; cursor: pointer;
+    list-style: none; color: var(--ink); font: 500 var(--t-small) / 1.4 var(--font-text);
+  }
+  .cmds-more > summary::-webkit-details-marker { display: none; }
+  .cmds-more > summary::after {
+    content: ''; width: 7px; height: 7px; margin-top: -3px;
+    border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+    transform: rotate(45deg); transition: transform 200ms var(--ease);
+  }
+  .cmds-more[open] > summary::after { transform: translateY(3px) rotate(-135deg); }
+  .cmds-more > summary:focus-visible { outline-offset: 4px; border-radius: var(--r-sm); }
+  .cmds-more > .cmds { margin-top: var(--s-3); }
+  .steps { display: grid; gap: var(--s-3); margin: 0; padding: 0; list-style: none; counter-reset: step; }
+  .steps li { display: grid; grid-template-columns: 28px 1fr; gap: var(--s-3); counter-increment: step; }
+  /* a command breaks between words, never inside a flag; when it and its button do not fit one line
+     (two cards side by side on a tablet), the button drops under the command instead of over it */
+  .cmds .tok { white-space: nowrap; }
+  .cmds .install__cmd { flex-wrap: wrap; }
+  .cmds .install__cmd code { flex: 1 1 auto; }
+  /* two cards side by side under 1280 leave a command too little room beside "Copy": the button keeps
+     its icon only (its name says what it copies, the tick says it is done), so the command wraps beside
+     it and the section stays one screen on an upright tablet */
+  /* an upright tablet: the two cards run to the section's foot, so its screen is not half empty */
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .install-grid { flex: 1 0 auto; }
+  }
+  @media (min-width: 640px) and (max-width: 1279px) {
+    .cmds .install__cmd { flex-wrap: nowrap; }
+    .cmds .copy__button { width: 44px; padding-inline: 0; justify-content: center; }
+    .cmds .copy__words { display: none; }
+  }
+  /* a phone: two screens, the heading and Homebrew on the first, the zip on the second, each card to its
+     screen's foot (as the kit's .g2 lays out two groups), so no screen ends half empty */
+  @media (max-width: 639px) {
+    #install > .wrap {
+      --screen: calc(100svh - var(--padt) - var(--padb) - var(--bar));
+      display: grid; grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto 1fr calc(var(--padt) + var(--padb) + var(--bar)) minmax(var(--screen), auto);
+    }
+    #install .install-grid { display: contents; }
+    #install .install-opt:nth-child(1) { grid-row: 2; }
+    #install .install-opt:nth-child(2) { grid-row: 4; }
+  }
+  @media (max-width: 639px) {
+    .cmds .install__cmd { flex-wrap: wrap; padding: var(--s-3); }
+    .cmds .install__cmd code { flex-basis: 100%; }
+    .cmds .copy, .cmds .copy__button { width: 100%; justify-content: center; }
+  }
+  .steps a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .steps li::before {
+    content: counter(step); display: grid; place-items: center; width: 28px; height: 28px;
+    border: 1px solid var(--line-strong); border-radius: 50%; font: 500 var(--t-small) / 1 var(--font-text); color: var(--ink);
+  }
+</style>

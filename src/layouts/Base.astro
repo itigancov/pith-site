@@ -1,0 +1,73 @@
+---
+// The page shell: head, the taste kit's links and scripts, tokens.
+// The kit is plain files in public/assets (scripts/sync-kit.sh), loaded as-is, never bundled:
+// `is:inline` keeps Astro from hashing or moving them (the gate diffs them against the kit).
+import '../styles/global.css';
+import '../styles/tokens.css';
+import '../styles/page.css';
+import site from '../content/site.json';
+import { url, absoluteUrl } from '../lib/url';
+import { themeColor } from '../lib/theme';
+
+interface Props {
+  title?: string;
+  description: string;
+}
+const { title = site.title, description } = Astro.props;
+const canonical = absoluteUrl('', Astro.site);
+// the 1200x630 hero frame, rendered by scripts/render-share.mjs
+const shareImage = absoluteUrl('og.png', Astro.site);
+const kit =(path: string) => url(`assets/${path}`);
+---
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft" data-buttons="solid" data-motion>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{title}</title>
+  <meta name="description" content={description}>
+  <link rel="canonical" href={canonical}>
+  <meta property="og:type" content="website">
+  <meta property="og:title" content={title}>
+  <meta property="og:description" content={description}>
+  <meta property="og:url" content={canonical}>
+  <meta property="og:site_name" content={site.name}>
+  <meta property="og:image" content={shareImage}>
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content={site.share.imageAlt}>
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content={title}>
+  <meta name="twitter:description" content={description}>
+  <meta name="twitter:image" content={shareImage}>
+  <meta name="twitter:image:alt" content={site.share.imageAlt}>
+  <link rel="icon" type="image/svg+xml" href={url('favicon.svg')}>
+  <link rel="apple-touch-icon" sizes="180x180" href={url('apple-touch-icon.png')}>
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content={themeColor.light} media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content={themeColor.dark} media="(prefers-color-scheme: dark)">
+  <meta name="site-kind" content="software">
+  <meta name="page-type" content="software">
+
+  <!-- `start.mjs brand --page software --bg "#E7E6E2" --surface "#FFFFFF" --ink "#1D1D1F" --muted "#3C3C40" --accent "#3B5BDB" --type geist --radius soft`, as printed -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" is:inline>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin is:inline>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400..500&display=swap" rel="stylesheet" is:inline>
+  <link rel="stylesheet" href={kit('system.css')} is:inline>
+  <link rel="stylesheet" href={kit('ui/cards.css')} is:inline>
+  <link rel="stylesheet" href={kit('motion/motion.css')} is:inline>
+  <link rel="stylesheet" href={kit('backgrounds/backgrounds.css')} is:inline>
+  <link rel="stylesheet" href={kit('layout/layout.css')} is:inline>
+  <link rel="stylesheet" href={kit('icons/icon.css')} is:inline>
+  <!-- The brand block (light `--p-*`, fonts), dark and the app's own --pith-* tokens: src/styles/tokens.css, loaded after the kit. -->
+  <script is:inline>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+  <script is:inline src={kit('backgrounds/backgrounds.js')}></script>
+</head>
+<body>
+  <slot />
+  <script is:inline type="module" src={kit('system.js')}></script>
+  <script is:inline type="module" src={kit('motion/motion.js')}></script>
+  <script is:inline type="module" src={kit('layout/layout.js')}></script>
+</body>
+</html>

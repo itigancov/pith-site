@@ -1,0 +1,24 @@
+---
+// One Homebrew command of the Install section: its label, the command (broken between words, never inside
+// a flag) and its copy button, secondary like every copy button on the page (one action, one look). A command
+// with a `warning` (the one that deletes the Notes) says it under its label. Words: install.json.
+import install from '../../content/install.json';
+import CopyButton from '../ui/CopyButton';
+import CommandText from '../ui/CommandText.astro';
+
+interface Props {
+  c: { label: string; command: string; copyName: string; warning?: string };
+}
+const { c } = Astro.props;
+---
+<li>
+  <span class="cmds__label t-small">
+    <span class="muted">{c.label}</span>
+    {c.warning && <span class="cmds__warning">{c.warning}</span>}
+  </span>
+  <div class="install__cmd" data-copy>
+    <CommandText command={c.command} />
+    <CopyButton client:load text={c.command} label={install.copy} copied={install.copied} failed={install.failed}
+      name={c.copyName} variant="secondary" />
+  </div>
+</li>

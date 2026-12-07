@@ -1,0 +1,14 @@
+---
+// One key as a key cap: `<KeyCap>⌘</KeyCap>`. A combo is several in a row: ⇧ ⌘ [. Tokens: --pith-key-*.
+---
+<kbd class="keycap"><slot /></kbd>
+
+<style>
+  .keycap {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 28px; height: 28px; padding: 0 8px; box-sizing: border-box;
+    border-radius: var(--pith-r-key); background: var(--pith-key-bg); color: var(--pith-key-ink);
+    box-shadow: var(--pith-key-shadow);
+    font: 500 13px / 1 var(--pith-font);
+  }
+</style>

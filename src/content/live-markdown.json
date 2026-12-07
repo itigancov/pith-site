@@ -1,0 +1,11 @@
+{
+  "id": "live-markdown",
+  "h2": "Markdown styled as you type",
+  "lead": "The text stays plain Markdown, the way it is saved. Pith styles each line as you write it and keeps every Marker, the ##, ** or - that sets the style, in sight.",
+  "rows": [
+    { "marker": "##", "text": "makes a heading: bold, at the size of the text" },
+    { "marker": "**", "text": "makes bold once the closing pair is typed" },
+    { "marker": "-", "text": "starts a list; Enter adds the next item" }
+  ],
+  "visualLabel": "A Note typed into the Pith Panel. It ends as a heading, “Standup”, in bold with its # Markers dimmed; the line “Release moved to Friday.” with Friday in bold between dimmed asterisks; and a list of two items, “export fix” and “changelog”, each after a dimmed dash."
+}

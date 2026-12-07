@@ -1,0 +1,50 @@
+---
+// One medium of the page, by slot id (src/lib/media.ts): a picture as AVIF/WebP, or a video with a
+// poster. Light and dark come from the system setting. Alt text is required: it comes from
+// src/content/media.json and a slot without it fails the build.
+//   <Media slot="stack-paging" />                 below the first screen: lazy
+//   <Media slot="..." eager />                    in the first screen: eager, high priority
+//   <Media slot="details-trash">…</Media>        a `fragment` slot (no file yet): the children are an HTML rebuild, named by the alt;
+//                                                 it carries the kit's `ui` class (a drawn mock: its rows are the app's layout, not the page's)
+//   <Media slot="..." fit="fill" />               fill the height of its parent (cover), else natural ratio
+//   <Media slot="..." sizes="(min-width: 1024px) 620px, 100vw" />   the width it is shown at
+import { getSlot } from '../../lib/media';
+import MediaImage from './MediaImage.astro';
+import MediaVideo from './MediaVideo.astro';
+
+interface Props {
+  slot: string;
+  eager?: boolean;
+  fit?: 'natural' | 'fill';
+  sizes?: string;
+  class?: string;
+}
+const { slot: id, eager = false, fit = 'natural', sizes, class: className } = Astro.props;
+const slot = getSlot(id);
+const note = `<!-- pith/site-media: ${slot.final} (stand-in: ${slot.standIn}) -->`;
+---
+<Fragment set:html={note} />
+{slot.kind === 'image'
+  ? <MediaImage slot={slot} eager={eager} fit={fit} sizes={sizes} class={className} />
+  : slot.kind === 'video'
+    ? <MediaVideo slot={slot} eager={eager} fit={fit} class={className} />
+    : <div class:list={['media', 'media--fragment', 'ui', `media--${fit}`, className]} role="img" aria-label={slot.alt} data-visual><slot /></div>}
+
+<style is:global>
+  /* One look for every medium: a plain rectangle in the kit's soft radius with its hairline. */
+  .media {
+    margin: 0; position: relative; overflow: clip;
+    border-radius: var(--r-lg); background: var(--surface); box-shadow: 0 0 0 1px var(--line);
+    aspect-ratio: var(--media-ratio);
+  }
+  .media picture, .media video { display: block; width: 100%; height: 100%; }
+  .media img, .media video { width: 100%; height: 100%; max-width: none; object-fit: cover; }
+  .media--fill { aspect-ratio: auto; height: 100%; }
+  /* light and dark videos: the other scheme's one is hidden, so it never loads (preload="none") */
+  .media .media__dark { display: none; }
+  @media (prefers-color-scheme: dark) {
+    .media .media__light { display: none; }
+    .media .media__dark { display: block; }
+  }
+  @media (max-width: 1023px) { .media--fill { height: auto; aspect-ratio: var(--media-ratio); } }
+</style>
