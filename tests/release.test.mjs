@@ -30,7 +30,7 @@ test('latest release: version, tag, zip, release page and changelog', async () =
 
 test('asks for the latest release of itigancov/pith, with the token when there is one', async () => {
   const anon = recorded('release-latest');
-  await getRelease({ fetch: anon.fetch });
+  await getRelease({ fetch: anon.fetch, token: '' });
   assert.equal(anon.calls[0].url, 'https://api.github.com/repos/itigancov/pith/releases/latest');
   assert.equal(anon.calls[0].headers.Authorization, undefined);
 

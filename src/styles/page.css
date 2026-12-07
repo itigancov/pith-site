@@ -28,7 +28,9 @@
   flex: 1 1 0; min-width: 0; color: var(--ink);
   font: 400 var(--t-small) / 1.45 var(--font-mono); overflow-wrap: anywhere;
 }
-.install__cmd .tok { white-space: nowrap; }
+/* a word moves to the next line whole; only a word wider than the line (a long tap path in a wide
+   fallback mono face) breaks inside */
+.install__cmd .tok { display: inline-block; max-width: 100%; }
 /* the hero's command: as tall as the button above it, its copy button the icon alone (its name says what
    it copies, the tick says it is done, a refusal selects the command) */
 .hero .install__cmd { min-height: var(--btn-h); max-width: 100%; padding-block: var(--s-1); padding-right: var(--s-1); }
