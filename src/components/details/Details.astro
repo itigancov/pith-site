@@ -102,12 +102,15 @@ const { trash, shortcuts } = copy;
   .mk { font: 400 var(--pith-size-mono) / var(--pith-leading) var(--pith-font-mono); color: var(--pith-secondary); }
   .d-toast {
     position: absolute; left: 50%; bottom: 12px; translate: -50% 0; width: max-content; max-width: calc(100% - 24px);
-    display: flex; align-items: center; gap: 12px; height: 34px; padding: 0 6px 0 14px;
+    display: flex; align-items: center; gap: 12px; min-height: 34px; padding: 4px 6px 4px 14px; box-sizing: border-box;
     border-radius: var(--pith-r-toast); background: var(--pith-toast-bg); color: var(--pith-toast-ink);
-    box-shadow: var(--pith-toast-shadow); font: 400 var(--pith-size-small) / 1 var(--pith-font); white-space: nowrap;
+    box-shadow: var(--pith-toast-shadow); font: 400 var(--pith-size-small) / 1.2 var(--pith-font);
   }
+  /* the message wraps before the Undo pill is pushed out of the toast; a phone's Panel drops the key hint */
+  .d-toast > span:first-child { min-width: 0; }
+  @media (max-width: 479px) { .d-toast__key { display: none; } }
   .d-toast__undo {
-    display: inline-flex; align-items: center; gap: 6px; height: var(--pith-pill-h); padding: 0 10px; border-radius: var(--pith-r-pill);
+    flex: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; height: var(--pith-pill-h); padding: 0 10px; border-radius: var(--pith-r-pill);
     background: var(--pith-toast-button); color: var(--pith-toast-action); font-weight: 600;
   }
   .d-toast__key { font-weight: 400; color: var(--pith-toast-ink-dim); }
