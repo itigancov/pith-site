@@ -101,9 +101,13 @@
   /* Toast (always a dark pill) */
   --pith-toast-bg: rgba(32, 32, 34, .94);
   --pith-toast-ink: rgba(255, 255, 255, .92);
-  --pith-toast-action: #8da2f5;
+  /* the action and the key's hint lifted from the app's (#8da2f5, ink at 60%) to 4.5:1 on the Undo button;
+     the action turned to the light Ink's hue (OKLCH 266), away from the violet band */
+  --pith-toast-ink-dim: rgba(255, 255, 255, .64);
+  --pith-toast-action: #9bb7f7;
   --pith-toast-button: rgba(255, 255, 255, .10);
   --pith-toast-shadow: 0 6px 18px rgba(0, 0, 0, .18);
+  --pith-toast-line: rgba(255, 255, 255, .20);   /* the divider in Search's selection pill */
 
   /* Settings (the fragments of Details): group, row line, switch, segmented control */
   --pith-group-bg: #ffffff;
@@ -125,9 +129,10 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    /* kit tokens: the app's dark canvas and Ink; the inverse band turns light */
+    /* kit tokens: the app's dark canvas; the page's accent is the app's dark Ink (#8da2f5, OKLCH h 272)
+       turned to the light Ink's hue (h 266), so the chrome never reads violet; the inverse band turns light */
     --p-bg: #161618; --p-surface: #262628; --p-ink: #f2f2f4; --p-muted: #a1a1a6;
-    --p-accent: #8da2f5; --p-accent-ink: #161618; --p-action: #8da2f5; --p-action-ink: #161618;
+    --p-accent: #83a5f5; --p-accent-ink: #161618; --p-action: #83a5f5; --p-action-ink: #161618;
     --p-inv-bg: #e7e6e2; --p-inv-surface: #ffffff; --p-inv-ink: #1d1d1f; --p-inv-muted: #55555a;
     --p-inv-accent: #3b5bdb; --p-inv-accent-ink: #e7e6e2; --p-inv-action: #1d1d1f; --p-inv-action-ink: #e7e6e2;
 
@@ -136,11 +141,11 @@
       radial-gradient(120% 80% at 12% 0%, #343842 0%, transparent 60%),
       radial-gradient(90% 70% at 100% 100%, #121419 0%, transparent 70%),
       linear-gradient(160deg, #2b2e37 0%, #21242c 55%, #191b21 100%);
-    --pith-window-bg: #202022;
-    --pith-window-bar: #29292b;
-    --pith-window-line: rgba(255, 255, 255, .10);
-    --pith-window-dot: rgba(255, 255, 255, .18);
-    --pith-window-shadow: 0 0 0 .5px rgba(255, 255, 255, .08), 0 6px 18px rgba(0, 0, 0, .30);
+    --pith-window-bg: #303034;
+    --pith-window-bar: #3a3a3e;
+    --pith-window-line: rgba(255, 255, 255, .14);
+    --pith-window-dot: rgba(255, 255, 255, .22);
+    --pith-window-shadow: 0 0 0 .5px rgba(255, 255, 255, .12), 0 6px 18px rgba(0, 0, 0, .30);
 
     --pith-panel-bg: #262628;
     --pith-panel-shadow: 0 0 0 .5px rgba(255, 255, 255, .14), 0 24px 60px rgba(0, 0, 0, .55), 0 4px 12px rgba(0, 0, 0, .30);
@@ -167,9 +172,11 @@
 
     --pith-toast-bg: rgba(60, 60, 64, .94);
     --pith-toast-ink: rgba(255, 255, 255, .92);
-    --pith-toast-action: #8da2f5;
+    --pith-toast-ink-dim: rgba(255, 255, 255, .70);
+    --pith-toast-action: #adc4f9;
     --pith-toast-button: rgba(255, 255, 255, .10);
     --pith-toast-shadow: 0 0 0 .5px rgba(255, 255, 255, .12), 0 6px 18px rgba(0, 0, 0, .35);
+    --pith-toast-line: rgba(255, 255, 255, .20);
 
     --pith-group-bg: #2c2c2e;
     --pith-group-ring: 0 0 0 .5px rgba(255, 255, 255, .10);

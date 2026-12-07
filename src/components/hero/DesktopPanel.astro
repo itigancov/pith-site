@@ -71,7 +71,11 @@ const page = [44, 92, 86, 90, 64, 0, 88, 94, 72, 0, 90, 84];
   .desk__page i:first-child { height: 16px; }
 
   /* the Panel over the window, a little to the right; the keys centred under it (or over it) */
-  .desk > .desk__panel { position: absolute; right: var(--pad); top: var(--top); --panel-w: var(--pw); --panel-h: var(--ph); }
+  /* the text size a reader would set (Settings goes from 10 to 48 pt): a short Note that reads at a glance */
+  .desk > .desk__panel {
+    position: absolute; right: var(--pad); top: var(--top); --panel-w: var(--pw); --panel-h: var(--ph);
+    --pith-size: 18px; --pith-leading: 27px; --pith-size-mono: 17px;
+  }
   @container (max-height: 600px) {
     @supports (top: rem(10px, 3px)) {
       /* cropped by the frame between two lines of the Note, never through one: the Note starts 22px into

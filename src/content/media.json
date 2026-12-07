@@ -1,21 +1,12 @@
 {
   "stack-paging": {
-    "alt": "The Pith Panel with a Markdown note open, every Marker visible, and the Stack footer under the text"
+    "alt": "The Pith Stack: a Note in the Panel with the Notes before it behind, the footer dots at the fourth of seven, and ⇧⌘] to page on"
   },
   "search-results": {
-    "alt": "Search in Pith: the query region in the field, and two Notes listed with the match highlighted in each snippet"
+    "alt": "Search in Pith: the query region in the field, four Notes listed with the match highlighted in each snippet, two of them selected, and the pill “2 selected · ⌘⌫ Move to Trash”"
   },
   "details-trash": {
     "alt": "The Pith Panel after a Note was moved to Trash, with the toast “Note moved to Trash” and its Undo button"
-  },
-  "details-login": {
-    "alt": "Pith Settings: the Open at login row with its switch turned on"
-  },
-  "details-text-size": {
-    "alt": "Pith Settings: the Text size row, and a line of text at 10, 14 and 48 pt with the 14 pt pill"
-  },
-  "details-appearance": {
-    "alt": "Pith Settings: the Appearance row with System, Light and Dark, and a Note in the light and the dark Panel"
   },
   "details-shortcuts": {
     "alt": "Pith Settings, Shortcuts tab: seven rows, from Open Pith to Move to Trash, each with its key caps"

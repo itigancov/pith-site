@@ -86,7 +86,9 @@ test('the footer links GitHub, Changelog, Releases and the MIT licence', () => {
 
 test('the footer links every section of the page, and each link lands on its section', () => {
   const ids = [...html.matchAll(/<section\b[^>]*\bid="([^"]+)"/g)].map((m) => m[1]).filter((id) => id !== 'top');
-  const anchors = links(footer).map((l) => l.href).filter((h) => h.startsWith('#') && h !== '#top').map((h) => h.slice(1));
+  // the link lists only: the close's own buttons may point into the page too (Install with Homebrew)
+  const lists = [...footer.matchAll(/<ul\b[\s\S]*?<\/ul>/g)].map((m) => m[0]).join('');
+  const anchors = links(lists).map((l) => l.href).filter((h) => h.startsWith('#') && h !== '#top').map((h) => h.slice(1));
   assert.deepEqual(anchors, ids);
 });
 

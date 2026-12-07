@@ -78,8 +78,10 @@ test('no client JS of its own beyond the copy button island and small inline lin
   assert.ok(inline.every((s) => s.length < 1500), `inline scripts: ${inline.map((s) => s.length).join(', ')} characters`);
 });
 
-test('the main action is a link that lands', () => {
-  assert.match(deploy.html, /<a[^>]*href="https:\/\/github\.com\/itigancov\/pith\/releases\/tag\/v0\.2\.0"[^>]*>\s*Download for Mac/);
+test('the main action is a link that lands: "Download for Mac" downloads the zip, wherever it is', () => {
+  const download = [...deploy.html.matchAll(/<a\b[^>]*href="([^"]*)"[^>]*>\s*Download for Mac\s*</g)].map((m) => m[1]);
+  assert.ok(download.length >= 2, 'the nav and the close');
+  for (const href of download) assert.equal(href, 'https://github.com/itigancov/pith/releases/download/v0.2.0/Pith-0.2.0.zip');
 });
 
 test('Tailwind does not collide with the kit: no unprefixed utility named like a kit class', () => {

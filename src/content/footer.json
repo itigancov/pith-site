@@ -1,7 +1,7 @@
 {
-  "heading": "Pith for Mac",
-  "closing": "Homebrew or a zip from the latest release.",
-  "lede": "A live-Markdown note editor for macOS.",
+  "heading": "⌥Space, and your Note is there.",
+  "closing": "Free and open source, for macOS 14 and later, on Apple silicon or Intel.",
+  "lede": "The code, the issues and every release are on GitHub.",
   "linksHeading": "Project",
   "links": [
     { "label": "GitHub", "href": "https://github.com/itigancov/pith" },
@@ -13,8 +13,7 @@
   "pageLinks": [
     { "label": "Live Markdown", "href": "#live-markdown" },
     { "label": "Stack and Search", "href": "#stack-search" },
-    { "label": "Details", "href": "#details" },
-    { "label": "Settings", "href": "#settings" },
+    { "label": "Trash and Settings", "href": "#details" },
     { "label": "Install", "href": "#install" }
   ],
   "legal": "© 2026 Pith"

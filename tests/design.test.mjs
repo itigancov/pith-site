@@ -39,7 +39,7 @@ test('the page wears the app: Ink accent, the Panel ground and canvas, light and
   // Values from Pith's artboards and Theme.swift.
   const expect = {
     light: { '--p-accent': '#3b5bdb', '--p-bg': '#e7e6e2', '--pith-accent': '#3b5bdb', '--pith-panel-bg': '#ffffff' },
-    dark: { '--p-accent': '#8da2f5', '--p-bg': '#161618', '--pith-accent': '#8da2f5', '--pith-panel-bg': '#262628' },
+    dark: { '--p-accent': '#83a5f5', '--p-bg': '#161618', '--pith-accent': '#8da2f5', '--pith-panel-bg': '#262628' },
   };
   for (const t of ['light', 'dark'])
     for (const [k, v] of Object.entries(expect[t]))

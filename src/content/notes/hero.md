@@ -1,9 +1,8 @@
-# Release notes draft
-Pasted from the team thread, tidied before posting.
+# Flight to Lisbon
+Check-in opens **Tuesday, 9:40**.
 
-- [x] Bump version to **1.0.2**
-- [ ] Mention the ==faster paging== fix
-- [ ] Credit the *beta testers*
-  - link the `CHANGELOG.md` section
+- [ ] passport, in the blue bag
+- [ ] charger and adapter
+- [x] window seat
 
-> Short sentences. One idea per line.
+Gate closes ==20 min== before.

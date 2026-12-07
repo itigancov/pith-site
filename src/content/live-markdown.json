@@ -1,7 +1,7 @@
 {
   "id": "live-markdown",
   "h2": "Markdown styled as you type",
-  "lead": "The text stays plain Markdown, the way it is saved. Pith styles each line as you write it and keeps every Marker in sight.",
+  "lead": "The text stays plain Markdown, the way it is saved. Pith styles each line as you write it and keeps every Marker, the ##, ** or - that sets the style, in sight.",
   "rows": [
     { "marker": "##", "text": "makes a heading: bold, at the size of the text" },
     { "marker": "**", "text": "makes bold once the closing pair is typed" },

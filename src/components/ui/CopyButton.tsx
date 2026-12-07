@@ -1,5 +1,7 @@
 // A button that copies `text` to the clipboard. Reused wherever the page shows a command to copy.
 // Press: the state flips at once ("Copied"), a status region announces it, and it rests after 2 s.
+// A refusal (no clipboard, permission denied) takes "Copied" back: the button selects the command in
+// the nearest `[data-copy]` box (its <code>), so ⌘C copies it, and shows and announces `failed`.
 // All words come from the caller (content files); its styles are in src/styles/page.css (.copy-*).
 import { useEffect, useRef, useState } from 'react';
 
@@ -10,11 +12,25 @@ interface Props {
   label: string;
   /** Visible word, and the announcement, once copied, e.g. "Copied". */
   copied: string;
+  /** Visible word, and the announcement, when the clipboard refuses, e.g. "Press ⌘C". */
+  failed: string;
   /** Accessible name when it should say more than `label`, e.g. "Copy install command". Starts with `label`. */
   name?: string;
+  /** The kit's button: primary for the command to run first, secondary for the rest. */
+  variant?: 'primary' | 'secondary';
 }
 
 const REST_MS = 2000;
+const FAILED_MS = 4000;
+
+/** Select the command shown beside the button, so the visitor can copy it with ⌘C. */
+function selectCommand(button: HTMLElement | null) {
+  const code = button?.closest('[data-copy]')?.querySelector('code');
+  const selection = window.getSelection();
+  if (!code || !selection) return;
+  selection.removeAllRanges();
+  selection.selectAllChildren(code);
+}
 
 async function writeClipboard(text: string): Promise<boolean> {
   try {
@@ -35,27 +51,31 @@ async function writeClipboard(text: string): Promise<boolean> {
   }
 }
 
-export default function CopyButton({ text, label, copied, name }: Props) {
-  const [done, setDone] = useState(false);
+export default function CopyButton({ text, label, copied, failed, name, variant = 'primary' }: Props) {
+  const [state, setState] = useState<'rest' | 'done' | 'failed'>('rest');
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const button = useRef<HTMLButtonElement>(null);
   useEffect(() => () => clearTimeout(timer.current), []);
 
   async function copy() {
     // Answer first; the write follows in the same gesture. A refusal takes the answer back.
     clearTimeout(timer.current);
-    setDone(true);
+    setState('done');
     const ok = await writeClipboard(text);
-    if (!ok) { setDone(false); return; }
-    timer.current = setTimeout(() => setDone(false), REST_MS);
+    if (!ok) selectCommand(button.current);
+    setState(ok ? 'done' : 'failed');
+    timer.current = setTimeout(() => setState('rest'), ok ? REST_MS : FAILED_MS);
   }
 
   return (
     <span className="copy">
       <button
         type="button"
-        className="btn btn--primary copy__button"
+        ref={button}
+        className={`btn btn--${variant} copy__button`}
         aria-label={name ?? label}
-        data-copied={done ? 'true' : undefined}
+        data-copied={state === 'done' ? 'true' : undefined}
+        data-failed={state === 'failed' ? 'true' : undefined}
         onClick={copy}
       >
         <svg className="copy__icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"
@@ -66,9 +86,10 @@ export default function CopyButton({ text, label, copied, name }: Props) {
         <span className="copy__words" aria-hidden="true">
           <span className="copy__word copy__word--idle">{label}</span>
           <span className="copy__word copy__word--done">{copied}</span>
+          <span className="copy__word copy__word--failed">{failed}</span>
         </span>
       </button>
-      <span className="sr-only" role="status">{done ? copied : ''}</span>
+      <span className="sr-only" role="status">{state === 'done' ? copied : state === 'failed' ? failed : ''}</span>
     </span>
   );
 }

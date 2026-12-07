@@ -20,7 +20,8 @@ const release = await latestRelease();
       <a class="skip-link" href="#top">{site.skipLink}</a>
       <a class="nav__logo" href="#top">{site.name}</a>
       <div class="nav__actions">
-        <a class="btn btn--primary" href={release.releaseUrl}>{nav.action}</a>
+        <a class="btn btn--primary nav__download" href={release.zipUrl}>{nav.action}</a>
+        <a class="btn btn--primary nav__install" href="#install">{nav.phoneAction}</a>
       </div>
     </div>
   </header>
@@ -32,18 +33,15 @@ const release = await latestRelease();
           <div class="hero__text span-5">
             <h1 id="hero-h">{hero.h1}</h1>
             <p class="hero__lead">{hero.sub}</p>
-            <p class="t-small muted">{hero.fact}</p>
+            <p class="t-small muted hero__fact"><span>{hero.fact}</span> <a class="install__version" href={release.changelogUrl}>{badgeLabel(release.version)}</a></p>
             <div class="install">
-              <div class="install__cmd">
-                <code>{hero.install.command}</code>
-                <CopyButton client:load text={hero.install.command} label={hero.install.copy} copied={hero.install.copied} name={hero.install.copyName} />
+              <a class="btn btn--primary install__zip" href={release.zipUrl}>{hero.primary}</a>
+              <a class="btn btn--primary install__steps" href="#install">{nav.phoneAction}</a>
+              <div class="install__cmd" data-copy>
+                <code>{hero.install.command.split(' ').map((t, i) => <>{i > 0 && ' '}<span class="tok">{t}</span></>)}</code>
+                <CopyButton client:load text={hero.install.command} label={hero.install.copy} copied={hero.install.copied} failed={hero.install.failed} name={hero.install.copyName} variant="secondary" />
               </div>
-              <div class="install__row">
-                <a class="btn btn--secondary" href={release.zipUrl}>
-                  <span class="install__long">{hero.download}</span><span class="install__short">{hero.downloadShort}</span>
-                </a>
-                <a class="pill install__badge" href={release.changelogUrl}>{badgeLabel(release.version)}</a>
-              </div>
+              <p class="t-small muted install__note">{hero.firstLaunch.text} <a href="#install-zip">{hero.firstLaunch.link}</a>{hero.firstLaunch.end}</p>
             </div>
           </div>
           <div class="hero__media span-6 start-7">
@@ -66,7 +64,13 @@ const release = await latestRelease();
           <h2 id="close-h">{footer.heading}</h2>
           <p>{footer.closing}</p>
         </div>
-        <a class="btn btn--primary btn--xl" href={release.releaseUrl}>{hero.primary}</a>
+        <div class="closing__actions">
+          <a class="btn btn--primary btn--xl closing__download" href={release.zipUrl}>{hero.primary}</a>
+          <div class="install__cmd closing__cmd" data-copy>
+            <code>{hero.install.command.split(' ').map((t, i) => <>{i > 0 && ' '}<span class="tok">{t}</span></>)}</code>
+            <CopyButton client:load text={hero.install.command} label={hero.install.copy} copied={hero.install.copied} failed={hero.install.failed} name={hero.install.copyName} variant="secondary" />
+          </div>
+        </div>
       </div>
       <div class="closing__links">
         <div class="grid">

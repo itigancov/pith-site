@@ -11,7 +11,7 @@ import { serve, launch } from './browser.mjs';
 const hero = JSON.parse(readFileSync(new URL('../src/content/hero.json', import.meta.url), 'utf8'));
 const note = readFileSync(new URL('../src/content/notes/hero.md', import.meta.url), 'utf8');
 const noteLines = note.replace(/\n+$/, '').split('\n').filter((l) => l.trim());
-const heading = noteLines[0]; // the Note's first line, Marker included: `# Release notes draft`
+const heading = noteLines[0]; // the Note's first line, Marker included: `# Flight to Lisbon`
 
 let server, browser;
 before(async () => {

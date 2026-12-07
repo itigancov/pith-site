@@ -1,7 +1,7 @@
 // Seam: the built page in a real browser. The live-Markdown section as a visitor sees it: right after the
 // hero, a Panel where a Note is typed once when it comes into view, styled as Pith styles it while it is
 // typed (the Markers stay, the heading and **bold** turn bold, the dash turns into a list Marker); a mouse
-// over it or the keyboard's focus types it again; reduced motion shows the finished Note. Elements are found
+// over it types it again; it is a picture, so the keyboard passes it by; reduced motion shows the finished Note. Elements are found
 // by what they show (headings, the visual's accessible name, the Note's characters), never by class names.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -127,13 +127,13 @@ test('reduced motion: the finished Note at rest, styled as Pith shows it, and no
   await page.close();
 });
 
-test('it waits: nothing in the section moves until the Panel is on screen, and nothing outside the Panel moves then', async () => {
+test('it waits: nothing in the section moves until the Panel is on screen, and then nothing outside the Panel but the row of the Marker being typed', async () => {
   const page = await open({}, { frozen: true });
   assert.equal(await page.eval(() => window.__lm.running().length), 0, 'nothing runs on load, below the fold');
   await toView(page);
   const r = await page.eval(() => {
     const { running, visual } = window.__lm;
-    return { count: running().length, outside: running().filter((a) => !visual.contains(a.effect.target)).length };
+    return { count: running().length, outside: running().filter((a) => !visual.contains(a.effect.target) && !a.effect.target.closest('li')).length };
   });
   assert.ok(r.count > 0, 'the Note starts typing when it is seen');
   assert.equal(r.outside, 0, 'the section\'s words stand still: no fade-in on scroll');
@@ -227,26 +227,12 @@ test('a mouse over the Panel types it again from the start; another pass while i
   await page.close();
 });
 
-test('the keyboard reaches the Panel with Tab: it shows a focus ring and types the Note again', async () => {
+test('the Panel is a picture, not a control: Tab passes it by', async () => {
   const page = await open({}, { frozen: true });
   await toView(page);
-  await page.eval(() => window.__lm.animations().forEach((a) => a.finish()));
-  // focus whatever comes just before the Panel in the page, then Tab
-  await page.eval(() => {
-    const { visual } = window.__lm;
-    const all = [...document.querySelectorAll('a[href], button, [tabindex]')].filter((el) => el.compareDocumentPosition(visual) & Node.DOCUMENT_POSITION_FOLLOWING && !visual.contains(el));
-    all.at(-1).focus();
-  });
-  await page.press('Tab');
-  const r = await page.eval(() => {
-    const { visual, running, observe } = window.__lm;
-    const cs = getComputedStyle(visual);
-    return { focused: document.activeElement === visual, ring: cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) >= 2, running: running().length, text: observe().text };
-  });
-  assert.ok(r.focused, 'Tab lands on the Panel');
-  assert.ok(r.ring, 'its focus ring shows');
-  assert.ok(r.running > 0, 'typing again');
-  assert.equal(r.text, '');
+  const r = await page.eval(() => ({ tabIndex: window.__lm.visual.tabIndex, attr: window.__lm.visual.getAttribute('tabindex') }));
+  assert.equal(r.attr, null, 'no tabindex on the Panel');
+  assert.ok(r.tabIndex < 0, 'not in the Tab order');
   await page.close();
 });
 

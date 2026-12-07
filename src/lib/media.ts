@@ -11,15 +11,6 @@
 import type { ImageMetadata } from 'astro';
 import media from '../content/media.json';
 
-import panelLight from '../assets/media/stand-in/panel-light.png';
-import panelDark from '../assets/media/stand-in/panel-dark.png';
-import demoLightMp4 from '../assets/media/stand-in/demo-light.mp4';
-import demoLightWebm from '../assets/media/stand-in/demo-light.webm';
-import demoLightPoster from '../assets/media/stand-in/demo-light.poster.png';
-import demoDarkMp4 from '../assets/media/stand-in/demo-dark.mp4';
-import demoDarkWebm from '../assets/media/stand-in/demo-dark.webm';
-import demoDarkPoster from '../assets/media/stand-in/demo-dark.poster.png';
-
 export interface ImageFiles { src: ImageMetadata }
 export interface VideoFiles { mp4: string; webm: string; poster: ImageMetadata; width: number; height: number }
 
@@ -36,20 +27,13 @@ export interface FragmentSlot extends SlotBase { kind: 'fragment' }
 export type Slot = ImageSlot | VideoSlot | FragmentSlot;
 
 const slots: Record<string, Slot> = {
-  'stack-paging': {
-    kind: 'image',
-    final: 'stack-paging-{light,dark}.png',
-    standIn: 'panel-{light,dark}.png',
-    light: { src: panelLight },
-    dark: { src: panelDark },
-  },
-  'search-results': {
-    kind: 'video',
-    final: 'search-results-{light,dark}.{mp4,webm,poster.png}',
-    standIn: 'demo-{light,dark}.gif',
-    light: { mp4: demoLightMp4, webm: demoLightWebm, poster: demoLightPoster, width: 760, height: 650 },
-    dark: { mp4: demoDarkMp4, webm: demoDarkWebm, poster: demoDarkPoster, width: 760, height: 650 },
-  },
+  // The Stack: the README picture showed one Note and no paging, so it is an HTML rebuild too (a Note
+  // in the Panel, the Notes before it behind, the dots), until the final PNG lands.
+  'stack-paging': { kind: 'fragment', final: 'stack-paging-{light,dark}.png', standIn: 'HTML rebuild' },
+  // Search: the README clip opened on a Note, not on Search, and showed another domain and version, so it
+  // is an HTML rebuild too (the field, the rows with their matches, two selected and the pill), until the
+  // final clip lands; then make it a `video` slot (light, dark: mp4, webm, poster) again.
+  'search-results': { kind: 'fragment', final: 'search-results-{light,dark}.{mp4,webm,poster.png}', standIn: 'HTML rebuild' },
   // Details: no README picture exists, so each is an HTML rebuild with the app's tokens. When the final
   // PNG lands, make the entry an `image` slot (light, dark) and delete the rebuild from the page.
   'details-trash': { kind: 'fragment', final: 'details-trash-undo-{light,dark}.png', standIn: 'HTML rebuild' },

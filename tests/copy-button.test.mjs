@@ -38,7 +38,9 @@ beforeEach(async () => {
   host = dom.window.document.getElementById('root');
   root_ = createRoot(host);
   await act(async () => {
-    root_.render(React.createElement(CopyButton, { text: TEXT, label: 'Copy', copied: 'Copied', name: 'Copy install command' }));
+    root_.render(React.createElement('div', { 'data-copy': '' },
+      React.createElement('code', null, TEXT),
+      React.createElement(CopyButton, { text: TEXT, label: 'Copy', copied: 'Copied', failed: 'Press ⌘C', name: 'Copy install command' })));
   });
 });
 afterEach(async () => { await act(async () => root_.unmount()); });
@@ -77,13 +79,23 @@ test('it goes back to "Copy" after a moment, and can be pressed again', async (t
   assert.equal(status().textContent, 'Copied');
 });
 
-test('when the clipboard refuses, it does not say "Copied"', async () => {
+test('when the clipboard refuses, it does not say "Copied": it selects the command and says to press ⌘C', async () => {
   Object.defineProperty(dom.window.navigator, 'clipboard', {
     configurable: true,
     value: { writeText: async () => { throw new Error('denied'); } },
   });
   dom.window.document.execCommand = () => false;
   await press();
-  assert.equal(status().textContent, '');
+  assert.equal(status().textContent, 'Press ⌘C');
   assert.notEqual(button().getAttribute('data-copied'), 'true');
+  assert.equal(button().getAttribute('data-failed'), 'true');
+  assert.equal(dom.window.getSelection().toString(), TEXT);
+});
+
+test('a secondary button for the commands that are not the first choice', async () => {
+  await act(async () => {
+    root_.render(React.createElement(CopyButton, { text: TEXT, label: 'Copy', copied: 'Copied', failed: 'Press ⌘C', variant: 'secondary' }));
+  });
+  assert.match(button().className, /btn--secondary/);
+  assert.doesNotMatch(button().className, /btn--primary/);
 });

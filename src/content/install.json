@@ -3,19 +3,27 @@
   "requirements": "Requires macOS 14 (Sonoma) or later. Apple silicon or Intel.",
   "brew": {
     "heading": "Homebrew",
-    "lead": "Recommended. One tap installs, upgrades and removes Pith.",
+    "lead": "Recommended, if you use Homebrew, the package manager for macOS: it installs, upgrades and removes Pith.",
     "commands": [
       { "label": "Install", "command": "brew install --cask itigancov/tap/pith", "copyName": "Copy Homebrew install command" },
       { "label": "Upgrade", "command": "brew upgrade --cask pith", "copyName": "Copy upgrade command" },
       { "label": "Uninstall", "command": "brew uninstall --cask pith", "copyName": "Copy uninstall command" },
-      { "label": "Uninstall and delete all Notes and settings", "command": "brew uninstall --cask --zap pith", "copyName": "Copy uninstall and delete command" }
-    ]
+      {
+        "label": "Uninstall and delete all Notes and settings",
+        "command": "brew uninstall --cask --zap pith",
+        "copyName": "Copy uninstall and delete command",
+        "warning": "The Notes cannot be restored."
+      }
+    ],
+    "more": "Upgrade or uninstall"
   },
   "copy": "Copy",
   "copied": "Copied",
+  "failed": "Press ⌘C",
   "zip": {
     "heading": "Zip",
     "notarized": "Pith is ad-hoc signed and not notarized: there is no Developer ID. Homebrew handles it. From the zip, macOS blocks the first launch until you allow it.",
+    "source": { "text": "The code is open: read it, or build Pith yourself from", "link": "the source", "href": "https://github.com/itigancov/pith", "end": "." },
     "steps": [
       { "link": "Download the zip", "text": "and unzip it." },
       { "text": "Move Pith.app to Applications." },

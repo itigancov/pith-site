@@ -1,0 +1,50 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "geist",
+        "createdAt": "2026-12-07T09:00:37.407Z",
+        "reason": "pre-existing: the taste kit's brand block chose Geist (Base.astro, tokens.css); out of this task"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "dist-gate/index.html"
+        ],
+        "createdAt": "2026-12-07T09:00:43.448Z",
+        "reason": "static reader of the minified gate build: rendered detector scan at 1440 finds no cramped padding (boxless hero command, app-drawn Panel spans and segment)"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "dist-gate/index.html"
+        ],
+        "createdAt": "2026-12-07T09:00:43.469Z",
+        "reason": "the Panel is a picture of the app window (role=img) inside a card, not a nested content card; checked in rendered scan"
+      },
+      {
+        "rule": "pulsing-dot",
+        "value": "*",
+        "files": [
+          "dist-gate/index.html"
+        ],
+        "createdAt": "2026-12-07T09:55:31.200Z",
+        "reason": "model triage: .ly-live comes from the kit's public/assets/layout/layout.css (never edited, per CLAUDE.md); no .ly-live element in the built page"
+      },
+      {
+        "rule": "radial-halo",
+        "value": "*",
+        "files": [
+          "dist-gate/index.html"
+        ],
+        "createdAt": "2026-12-07T09:55:31.220Z",
+        "reason": "model triage: the #c8b092 gradient comes from the kit's public/assets/layout/layout.css (never edited, per CLAUDE.md); no element of the page uses it"
+      }
+    ]
+  }
+}

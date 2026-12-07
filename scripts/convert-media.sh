@@ -4,7 +4,7 @@
 # Needs ffmpeg. The converted files are checked in, so the build and CI never need ffmpeg: run this
 # only when a source GIF changes, then commit the output.
 # Usage: scripts/convert-media.sh <name.gif> [<name.gif> ...]   (output next to each GIF)
-#   e.g. scripts/convert-media.sh src/assets/media/stand-in/demo-light.gif
+#   e.g. scripts/convert-media.sh src/assets/media/search-results-light.gif
 set -euo pipefail
 
 command -v ffmpeg >/dev/null || { echo "ffmpeg not found (brew install ffmpeg)" >&2; exit 1; }

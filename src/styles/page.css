@@ -3,11 +3,22 @@
 /* A section that holds two screens on a phone, one elsewhere (the kit's --hm, system.css). */
 .hm-2 { --hm: 2; }
 
-/* The nav has no centre links (one page, one action): the action stays on the right line. */
+/* The nav has no centre links (one page, one action): the action stays on the right line. A phone
+   cannot run Pith, so there the action is Install (the section with the commands) instead of the zip. */
 .nav__actions { margin-left: auto; }
+.nav__install { display: none; }
+@media (max-width: 639px) {
+  .nav__download { display: none; }
+  .nav__install { display: inline-flex; }
+}
 
-/* Hero install actions: the command with its copy button, the zip and the version badge. */
-.install { display: grid; gap: var(--s-4); margin-top: var(--s-6); }
+/* A desktop hero, as the kit's hero-split: both columns on one top line; the install block a fixed step
+   under the facts it follows, never pinned to the picture's foot, so the action stays with its words. */
+
+/* Hero install actions: the zip and the Homebrew command, one above the other at one height, so neither
+   way reads as the lesser one; the zip's one catch under both. */
+.install { display: grid; justify-items: start; gap: var(--s-3); margin-top: var(--s-6); }
+.install > .install__note { margin-top: var(--s-1); }
 .install__cmd {
   display: flex; align-items: center; gap: var(--s-3); min-width: 0;
   padding: var(--s-2) var(--s-2) var(--s-2) var(--s-4);
@@ -17,25 +28,25 @@
   flex: 1 1 0; min-width: 0; color: var(--ink);
   font: 400 var(--t-small) / 1.45 var(--font-mono); overflow-wrap: anywhere;
 }
-/* Below 1024 the hero stacks and the command's box would run the full width, its words set in from the
-   left line: the command stands on the left line as plain mono text with its copy button right after it. */
-@media (max-width: 1023px) {
-  .hero .install__cmd { padding: 0; background: none; border: 0; border-radius: 0; gap: var(--s-4); }
-  .hero .install__cmd code { flex: 0 1 auto; }
-}
-.install__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-4); }
-.install__short { display: none; }
-.install__badge {
-  text-decoration: none; transition: background-color 150ms ease, border-color 150ms ease;
-}
-@media (hover: hover) and (pointer: fine) {
-  .install__badge:hover { background: color-mix(in oklab, var(--card) 92%, var(--ink)); border-color: var(--line-strong); }
-}
-.install__badge:focus-visible { outline-offset: 2px; }
+.install__cmd .tok { white-space: nowrap; }
+/* the hero's command: as tall as the button above it, its copy button the icon alone (its name says what
+   it copies, the tick says it is done, a refusal selects the command) */
+.hero .install__cmd { min-height: var(--btn-h); max-width: 100%; padding-block: var(--s-1); padding-right: var(--s-1); }
+.hero .install__cmd code { flex: 0 1 auto; }
+.hero .copy__button { width: calc(var(--btn-h) - 2 * var(--s-1) - 2px); height: calc(var(--btn-h) - 2 * var(--s-1) - 2px); padding-inline: 0; justify-content: center; }
+.hero .copy__words { display: none; }
+/* the version closes the facts line, a link to the changelog, set off by the line's own dot */
+.install__version { white-space: nowrap; color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.install__version::before { content: '· '; display: inline-block; white-space: pre; text-decoration: none; }
+/* the zip's one catch, said where the zip is offered; the link goes to the steps in Install */
+.install__note { margin: 0; max-width: 60ch; }
+.install__note a, .install-opt p a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+/* a phone runs no zip: the zip and its first-launch hint are for the Mac, so a phone gets the command
+   to copy and the way to the Install section (the facts line above says macOS) */
+.install__steps { display: none; }
 @media (max-width: 639px) {
-  .install__long { display: none; }
-  .install__short { display: inline; }
-  .install__badge { height: 44px; padding-inline: var(--s-4); }
+  .install__zip, .install__note { display: none; }
+  .install__steps { display: inline-flex; }
 }
 
 /* CopyButton (src/components/ui/CopyButton.tsx): the kit's .btn carries hover and press; the swap
@@ -56,15 +67,33 @@
 .copy__word--done { opacity: 0; filter: blur(2px); }
 [data-copied] .copy__word--idle { opacity: 0; filter: blur(2px); }
 [data-copied] .copy__word--done { opacity: 1; filter: none; }
+/* a refusal: the command beside it is selected, the button says how to copy it (⌘C) for 4 s */
+.copy__word--failed { opacity: 0; filter: blur(2px); }
+[data-failed] .copy__word--idle { opacity: 0; filter: blur(2px); }
+[data-failed] .copy__word--failed { opacity: 1; filter: none; }
 @media (prefers-reduced-motion: reduce) {
   .copy__icon > *, .copy__word { transition: opacity 200ms ease; }
   .copy__icon-done, [data-copied] .copy__icon-idle { transform: none; }
-  .copy__word--done, [data-copied] .copy__word--idle { filter: none; }
+  .copy__word--done, .copy__word--failed, :is([data-copied], [data-failed]) .copy__word--idle { filter: none; }
 }
 
-/* The close's large button on an upright tablet: the kit sets it half the .wrap, under 360px at 768,
-   too narrow to read as the one large size and too tall to be the page's other one; there it takes the
-   page's one button height and label, still half the .wrap. */
-@media (min-width: 640px) and (max-width: 1023px) {
-  footer .closing__cta.close--type > .btn--xl { height: var(--btn-h); font: 500 var(--t-body) / 1 var(--font-text); letter-spacing: 0; }
+/* The close: the two ways to install side by side, each half the .wrap (the kit's one large button is
+   half the .wrap too): the zip, and the Homebrew command with its copy button, as tall as the button.
+   Below 1024 a half is under 360px: the button takes the page's one button height and label. A phone
+   gets the command alone (it cannot run the zip). */
+.closing__actions { display: grid; gap: var(--s-3); }
+.closing__cmd { min-height: 100%; }
+@media (min-width: 640px) { .closing__actions { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gutter); } }
+@media (max-width: 1023px) {
+  footer .closing__actions > .btn--xl { height: var(--btn-h); font: 500 var(--t-body) / 1 var(--font-text); letter-spacing: 0; }
+}
+/* the command breaks between words, never inside a flag; a phone sets the button under it, full width */
+.closing__cmd .tok { white-space: nowrap; }
+@media (max-width: 639px) {
+  .closing__download { display: none; }
+  .closing__cmd { flex-wrap: wrap; padding: var(--s-3); }
+  .closing__cmd code { flex-basis: 100%; }
+  .closing__cmd .copy, .closing__cmd .copy__button { width: 100%; justify-content: center; }
+  /* the close stays one screen; the Project links under it say what the lede says */
+  .footer__lede { display: none; }
 }

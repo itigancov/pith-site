@@ -18,17 +18,14 @@ const links = () =>
     text: decode(m[2].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim(),
   }));
 
-test('"Download .zip" is a link to the zip of the latest release', () => {
+test('"Download for Mac" is a link to the zip of the latest release, the same words as the nav and the close', () => {
   const zip = links().filter((l) => l.href === ZIP);
-  assert.ok(zip.some((l) => l.text.includes('Download .zip')), JSON.stringify(zip));
+  // the nav, the hero and the close say it word for word; the Install steps link it in their sentence
+  assert.ok(zip.filter((l) => l.text === 'Download for Mac').length >= 3, JSON.stringify(zip));
+  assert.deepEqual(zip.filter((l) => l.text !== 'Download for Mac').map((l) => l.text), ['Download the zip']);
 });
 
-test('on a phone the same link reads "Download for Mac"', () => {
-  const zip = links().find((l) => l.href === ZIP);
-  assert.ok(zip?.text.includes('Download for Mac'), JSON.stringify(zip));
-});
-
-test('the badge shows the latest version, early while 0.x, and links to the changelog', () => {
+test('the version shows the latest release, early while 0.x, and links to the changelog', () => {
   const badge = links().find((l) => l.text === 'v0.3 · early');
   assert.equal(badge?.href, CHANGELOG);
 });
